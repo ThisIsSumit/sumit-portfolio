@@ -39,27 +39,35 @@ App runs at: `http://localhost:3000`
 - `npm run dev` - start development server
 - `npm run build` - create production build in `dist/`
 - `npm run preview` - preview the production build locally
-- `npm run lint` - run TypeScript type checks (`tsc --noEmit`)
+- `npm run lint` - ESLint + TypeScript type checks (also runs in CI before deploy)
+- `npm run format` - format the code with Prettier
 - `npm run clean` - remove `dist/`
+
+### Environment
+
+Copy `.env.example` to `.env.local` and fill in `VITE_FORMSPREE_ENDPOINT` and `VITE_EMAIL_ADDRESS`.
 
 ## Project Structure
 
 ```text
 src/
-  components/      # Page sections (Hero, About, Projects, etc.)
-  assets/projects/ # Project images
-  lib/             # Shared utilities and env helpers
+  components/      # Page sections (Hero, About, Projects, Experience, Education, Contact…)
+  components/ui/   # Shared Section / SectionHeader building blocks
+  assets/projects/ # Project images (WebP)
+  lib/             # Utilities, env helper, active-section hook
   App.tsx          # Main app composition
-  constants.ts     # Portfolio content (projects, experience, tech stack)
+  constants.ts     # Portfolio content (projects, experience, skills, education, socials)
   types.ts         # Shared TypeScript types
+public/            # favicon.svg and og-image.jpg (social share preview)
 ```
 
 ## Customize Content
 
 To personalize this portfolio:
-- Edit `src/constants.ts` for projects, experience, and skills.
+- Edit `src/constants.ts` for projects, experience, skills, education and social links.
 - Update section UI/wording inside `src/components/*`.
-- Replace or add images in `src/assets/projects/`.
+- Add project images to `src/assets/projects/` as **WebP, ~960px wide** (keep each under ~150 KB).
+- SEO / social preview tags live in `index.html`.
 
 ## Build for Production
 
@@ -83,7 +91,6 @@ This repo includes a workflow at `.github/workflows/deploy.yml`.
   - `VITE_FORMSPREE_ENDPOINT` (**required if `VITE_FORMSPREE_URL` is not set**)
   - `VITE_FORMSPREE_URL` (**required if `VITE_FORMSPREE_ENDPOINT` is not set**)
   - `VITE_EMAIL_ADDRESS` (**required**)
-  - `GEMINI_API_KEY` (optional)
   - `VITE_BASE_PATH` (optional override, example: `/sumit-portfolio/` without quotes)
 5. Push to `main` (or run the workflow manually from the **Actions** tab).
 

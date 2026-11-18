@@ -1,148 +1,174 @@
-import React from 'react';
-import { motion } from 'motion/react';
+import { useId, useRef, useState } from 'react';
+import { AnimatePresence, motion, useScroll } from 'motion/react';
+import { ChevronDown } from 'lucide-react';
 import { EXPERIENCES } from '../constants';
+import type { Experience as ExperienceEntry } from '../types';
+import { cn } from '../lib/utils';
+import { EASE_OUT } from '../lib/motion';
+import { useMediaQuery } from '../lib/useMediaQuery';
+import { Section, SectionTitle } from './ui/Section';
+
+const startYear = (period: string) => period.match(/\d{4}/)?.[0] ?? '';
+
+interface ItemProps {
+  exp: ExperienceEntry;
+  index: number;
+  isDesktop: boolean;
+}
+
+function ExperienceItem({ exp, index, isDesktop }: ItemProps) {
+  const [open, setOpen] = useState(false);
+  const detailsId = useId();
+  const side = index % 2 === 0 ? 'left' : 'right';
+  const year = startYear(exp.period);
+  const isNewYear = index === 0 || startYear(EXPERIENCES[index - 1].period) !== year;
+
+  return (
+    <motion.li
+      initial={{
+        opacity: 0,
+        x: isDesktop ? (side === 'left' ? -28 : 28) : 0,
+        y: isDesktop ? 0 : 16,
+      }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+      transition={{ duration: 0.6, ease: EASE_OUT }}
+      className={cn(
+        'relative pb-10 pl-8 last:pb-0 md:w-1/2 md:pb-12 md:pl-0',
+        side === 'left' ? 'md:mr-auto md:pr-14 md:text-right' : 'md:ml-auto md:pl-14',
+        // Interleave: each entry rises alongside the previous one on the opposite side.
+        index > 0 && 'md:-mt-28',
+      )}
+    >
+      {/* Mobile: year heading only when it changes */}
+      {isNewYear && (
+        <p aria-hidden className="mb-3 font-mono text-xs text-primary md:hidden">
+          {year}
+        </p>
+      )}
+
+      {/* Node on the rail */}
+      <span
+        aria-hidden
+        className={cn(
+          'absolute left-[3px] h-[9px] w-[9px] rounded-full border border-primary bg-background',
+          isNewYear ? 'top-[34px] md:top-[5px]' : 'top-[5px]',
+          side === 'left' ? 'md:left-auto md:right-[-4.5px]' : 'md:left-[-4.5px]',
+        )}
+      />
+      {/* Desktop: year sits on the far side of the rail, level with the node */}
+      <span
+        aria-hidden
+        className={cn(
+          'absolute top-0 hidden font-mono text-xs md:block',
+          isNewYear ? 'text-primary' : 'text-text-muted/50',
+          side === 'left' ? 'left-full ml-6' : 'right-full mr-6',
+        )}
+      >
+        {year}
+      </span>
+
+      <p className="font-mono text-xs text-text-muted">{exp.period}</p>
+      <h3 className="mt-2 text-h3 font-normal text-text-main">{exp.company}</h3>
+      <p className="mt-1 text-[15px] text-primary">{exp.role}</p>
+
+      <ul
+        aria-label="Impact"
+        className={cn('mt-4 flex flex-wrap gap-x-5 gap-y-1.5', side === 'left' && 'md:justify-end')}
+      >
+        {exp.highlights.map((h) => (
+          <li key={h.label} className="text-sm">
+            <span className="font-medium text-text-main">{h.value}</span>{' '}
+            <span className="text-text-muted">{h.label}</span>
+          </li>
+        ))}
+      </ul>
+
+      <p className="mt-3 font-mono text-xs text-text-muted/80">{exp.technologies.join(' · ')}</p>
+
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls={detailsId}
+        className="group mt-2 inline-flex h-11 items-center gap-1.5 text-sm text-text-main"
+      >
+        <span className="underline decoration-white/25 underline-offset-4 transition-colors group-hover:decoration-primary">
+          {open ? 'Hide details' : `View details (${exp.points.length})`}
+        </span>
+        <ChevronDown
+          aria-hidden
+          size={16}
+          className={cn('transition-transform duration-300', open && 'rotate-180')}
+        />
+      </button>
+
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={detailsId}
+            key="details"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.35, ease: EASE_OUT }}
+            className="overflow-hidden"
+          >
+            <motion.ul
+              initial="hidden"
+              animate="show"
+              variants={{ show: { transition: { staggerChildren: 0.05, delayChildren: 0.08 } } }}
+              className="space-y-2.5 pb-2 pt-1 text-left text-[15px] leading-relaxed text-text-muted"
+            >
+              {exp.points.map((point) => (
+                <motion.li
+                  key={point}
+                  variants={{ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0 } }}
+                  transition={{ duration: 0.3, ease: EASE_OUT }}
+                  className="flex gap-3"
+                >
+                  <span aria-hidden className="mt-[0.7em] h-px w-3 shrink-0 bg-primary/60" />
+                  <span>{point}</span>
+                </motion.li>
+              ))}
+            </motion.ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.li>
+  );
+}
 
 export const Experience = () => {
+  const isDesktop = useMediaQuery('(min-width: 768px)');
+  const railRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: railRef, offset: ['start 75%', 'end 60%'] });
+
   return (
-    <section
-      id="experience"
-      className="py-10 sm:py-14 md:py-20 overflow-hidden mix-blend-difference"
-    >
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 md:px-10">
+    <Section id="experience" index="03" label="Experience">
+      <SectionTitle
+        title="Where I've worked"
+        intro="Three engineering internships and two years leading a robotics society. Open any entry for the full story."
+      />
 
-        {/* Header */}
+      <div ref={railRef} className="relative">
+        {/* Rail + scroll-linked progress */}
+        <div
+          aria-hidden
+          className="absolute bottom-0 left-[7px] top-1 w-px bg-white/10 md:left-1/2"
+        />
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
-          className="mb-10 sm:mb-14 md:mb-16"
-        >
-          <h3 className="text-primary font-bold text-[9px] sm:text-xs uppercase tracking-[0.2em] mb-2 sm:mb-4">
-            Journey
-          </h3>
+          aria-hidden
+          style={{ scaleY: scrollYProgress }}
+          className="absolute bottom-0 left-[7px] top-1 w-px origin-top bg-primary/70 md:left-1/2"
+        />
 
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-light text-text-main mb-2 sm:mb-3 tracking-tighter">
-            Experience
-          </h2>
-
-          <p className="text-text-muted text-[11px] sm:text-sm md:text-base font-light tracking-tight">
-            Reflection of what I've been doing so far, so long.
-          </p>
-        </motion.div>
-
-        <div className="grid lg:grid-cols-[1fr_300px] gap-10 lg:gap-14 items-start">
-
-        {/* Timeline */}
-        <div className="relative">
-
-          {/* Connecting line — grows as the section comes into view */}
-          <motion.div
-            initial={{ scaleY: 0 }}
-            whileInView={{ scaleY: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: EXPERIENCES.length * 0.5, ease: 'easeOut' }}
-            style={{ transformOrigin: 'top' }}
-            className="
-              absolute left-[7px] sm:left-[9px]
-              top-2 bottom-2
-              w-px
-              bg-white/10
-            "
-          />
-
-          <div className="space-y-6 sm:space-y-8">
-            {EXPERIENCES.map((exp, idx) => (
-              <motion.div
-                key={exp.id}
-                initial={{ opacity: 0, x: -16 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.4 }}
-                transition={{
-                  duration: 0.5,
-                  delay: idx * 0.5,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="relative pl-8 sm:pl-10"
-              >
-                {/* Node */}
-                <motion.span
-                  initial={{ scale: 0 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true, amount: 0.4 }}
-                  transition={{ duration: 0.3, delay: idx * 0.5 + 0.15 }}
-                  className="
-                    absolute left-0 top-1
-                    w-[15px] h-[15px] sm:w-[18px] sm:h-[18px]
-                    rounded-full
-                    bg-background
-                    border-2 border-primary/40
-                    flex items-center justify-center
-                  "
-                >
-                  <span className="w-[5px] h-[5px] sm:w-[6px] sm:h-[6px] rounded-full bg-primary" />
-                </motion.span>
-
-                {/* Card */}
-                <div
-                  className="
-                    bg-surface
-                    border border-white/5
-                    hover:border-primary/30
-                    transition-colors
-                    rounded-xl sm:rounded-2xl
-                    p-4 sm:p-5
-                    shadow-lg
-                  "
-                >
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-1">
-                    <h3 className="text-base sm:text-lg font-black text-primary tracking-tight">
-                      {exp.company}
-                    </h3>
-                    <span className="text-[9px] sm:text-[10px] font-bold text-text-muted uppercase tracking-widest">
-                      {exp.period}
-                    </span>
-                  </div>
-
-                  <p className="text-xs sm:text-sm font-bold text-text-main mb-2">
-                    {exp.role}
-                  </p>
-
-                  {exp.points?.[0] && (
-                    <p className="text-[11px] sm:text-xs text-text-muted leading-relaxed mb-3">
-                      {exp.points[0]}
-                    </p>
-                  )}
-
-                  <div className="flex flex-wrap gap-1 sm:gap-1.5">
-                    {exp.technologies.slice(0, 5).map((tech, tIdx) => (
-                      <span
-                        key={tIdx}
-                        className="
-                          px-1.5 py-0.5 sm:px-2 sm:py-1
-                          bg-background
-                          border border-white/5
-                          rounded sm:rounded-md
-                          text-[7px] sm:text-[8px] md:text-[9px]
-                          font-bold
-                          text-text-muted
-                          uppercase
-                          tracking-wider
-                        "
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-
+        <ol>
+          {EXPERIENCES.map((exp, i) => (
+            <ExperienceItem key={exp.id} exp={exp} index={i} isDesktop={isDesktop} />
+          ))}
+        </ol>
       </div>
-
-      </div>
-    </section>
+    </Section>
   );
 };

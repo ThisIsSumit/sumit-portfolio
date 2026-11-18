@@ -1,99 +1,115 @@
-import React from 'react';
 import { motion } from 'motion/react';
-import { Download } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import resumePdf from '../assets/resume.pdf';
-import c1Image from '../assets/c1.jpeg';
-import c2Image from '../assets/c2.jpeg';
-import c3Image from '../assets/c3.jpeg';
-import c4Image from '../assets/c4.jpeg';
+import c1Image from '../assets/c1.webp';
+import c2Image from '../assets/c2.webp';
+import c3Image from '../assets/c3.webp';
+import c4Image from '../assets/c4.webp';
+import { ABOUT_STATS } from '../constants';
+import { reveal } from '../lib/motion';
+import { CountUp } from './ui/CountUp';
+import { Section } from './ui/Section';
+
+const GALLERY = [
+  { src: c1Image, alt: 'Group selfie with friends at a tech event' },
+  { src: c2Image, alt: 'Robotics team photo with robots at a night event' },
+  { src: c3Image, alt: 'Robotics team group photo' },
+  { src: c4Image, alt: 'Team holding a winner’s cheque at a robotics exhibition' },
+];
 
 export const About = () => {
-  const resumeUrl = resumePdf;
-
   return (
-    <section id="about" className="py-20 md:py-32 bg-background relative overflow-hidden">
-      <div className="max-w-[1600px] mx-auto px-6 md:px-12">
-        <div className="grid md:grid-cols-2 gap-12 md:gap-20 items-center">
-          {/* Image Gallery Grid */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-4">
-              <motion.img 
-                whileHover={{ scale: 1.02 }}
-                src={c1Image}
-                className="rounded-2xl w-full aspect-[3/2] object-cover border border-white/5 grayscale hover:grayscale-0 transition-all"
-                referrerPolicy="no-referrer"
-              />
-              <motion.img 
-                whileHover={{ scale: 1.02 }}
-                src={c2Image}
-                className="rounded-2xl w-full aspect-[4/3] object-cover border border-white/5 grayscale hover:grayscale-0 transition-all"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-            <div className="space-y-4 pt-12">
-              <motion.img 
-                whileHover={{ scale: 1.02 }}
-                src={c3Image}
-                className="rounded-2xl w-full aspect-[4/3] object-cover border border-white/5 grayscale hover:grayscale-0 transition-all"
-                referrerPolicy="no-referrer"
-              />
-              <motion.img 
-                whileHover={{ scale: 1.02 }}
-                src={c4Image}
-                className="rounded-2xl w-full aspect-[7/6] object-cover border border-white/5 grayscale hover:grayscale-0 transition-all"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-          </div>
+    <Section id="about" index="01" label="About">
+      <div className="grid gap-x-12 gap-y-14 lg:grid-cols-12">
+        {/* Statement + story */}
+        <div className="lg:col-span-7">
+          <motion.h2 {...reveal()} className="text-h2 font-light text-text-main">
+            Building systems, learning continuously,{' '}
+            <span className="text-text-muted">shipping things that matter.</span>
+          </motion.h2>
 
-          {/* Content */}
+          <motion.div {...reveal(0.1)} className="mt-10 max-w-[62ch] space-y-5">
+            <p className="text-lead text-text-main/90">
+              I'm Sumit — a software engineer who builds high-performance mobile and backend
+              systems. I specialize in Flutter, Node.js and Spring Boot: real-time applications,
+              admin platforms, automation systems, and APIs that are production-ready.
+            </p>
+            <p className="text-[15px] leading-relaxed text-text-muted">
+              I've shipped live GPS tracking with 5-meter accuracy, Firebase-based messaging
+              architectures, and role-based admin dashboards for real operations. Beyond
+              internships, I've built a social-media automation system, a cross-platform database
+              backup CLI with multi-cloud support, and analytics-driven finance and subscription
+              apps. I care about clean architecture, performance and reliable system design.
+            </p>
+            <p className="text-[15px] leading-relaxed text-text-muted">
+              Outside of code: UI/UX design, hackathons, mentoring peers, teaching, writing, gaming
+              and video editing — and I'm a big Marvel fan.
+            </p>
+          </motion.div>
+
           <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
+            {...reveal(0.15)}
+            className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4"
           >
-            <h3 className="text-primary font-bold text-xs uppercase tracking-[0.2em] mb-6">About Me</h3>
-            <h2 className="text-3xl md:text-5xl font-light text-text-main mb-4 tracking-tighter">Hello! I'm Sumit</h2>
-            <p className="text-base text-text-muted mb-6 font-light tracking-tight">
-              A mobile-first software engineer building scalable systems
-            </p>
-
-            <p className="text-sm text-primary italic mb-10 font-light tracking-tight border-l-2 border-primary/30 pl-4">
-              "If you fail to find yourself, create yourself !!."
-            </p>
-            
-            <div className="space-y-6 text-text-muted leading-relaxed mb-12 text-[13px] font-light">
-              <p>
-                Software engineer passionate about building high-performance mobile and backend systems. I specialize in <span className="text-primary font-semibold">Flutter, Node.js </span> and <span className="text-primary font-semibold">Spring Boot</span>, developing real-time applications, admin platforms, automation systems, and scalable APIs that are production-ready and performance-driven.
-              </p>
-              <p>
-                I've worked on real-world systems including live GPS tracking with 5-meter accuracy, Firebase-based messaging architectures with 99.9% uptime, and role-based admin dashboards managing 10,000+ products and 500+ daily orders. I focus on clean architecture, performance optimization, and reliable system design.
-              </p>
-              <p>
-                Beyond internships, I've built full-stack platforms such as a social media automation system processing 1000+ weekly posts, a secure cross-platform database backup CLI with multi-cloud support, and analytics-driven finance and subscription management applications.
-              </p>
-              <p>
-               Outside of technology, I enjoy UI/UX design, teaching, writing, gaming, video editing, and I’m a big marval  fan.
-              </p>
-              <p>
-                Apart from coding, I enjoy UI/UX design, participating in hackathons, mentoring peers, and building tools that solve real-world problems.
-              </p>
-            </div>
-
-            <motion.a
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              href={resumeUrl}
-              download="Sumit-Resume.pdf"
-              className="inline-flex px-8 py-4 bg-primary text-background rounded-xl font-bold text-sm items-center gap-3 shadow-lg shadow-primary/20 hover:bg-primary-hover transition-all"
+            <blockquote className="font-signature text-2xl text-primary">
+              “If you fail to find yourself, create yourself!”
+            </blockquote>
+            <a
+              href={resumePdf}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-11 items-center gap-1 text-sm text-text-main underline decoration-white/25 underline-offset-4 transition-colors hover:decoration-primary"
             >
-              <Download size={18} />
-              Download Resume
-            </motion.a>
+              Read the full résumé <ArrowUpRight aria-hidden size={14} />
+            </a>
           </motion.div>
         </div>
+
+        {/* Stats column */}
+        <aside aria-label="By the numbers" className="lg:col-span-4 lg:col-start-9">
+          <dl className="grid grid-cols-2 gap-x-6 lg:grid-cols-1">
+            {ABOUT_STATS.map((stat, i) => (
+              <motion.div
+                key={stat.label}
+                {...reveal(0.05 * i)}
+                className="border-t border-white/10 py-5 lg:py-6"
+              >
+                <dt className="sr-only">{stat.label}</dt>
+                <dd className="text-[clamp(2rem,1.5rem+2vw,3rem)] font-light leading-none tracking-tight text-text-main">
+                  <CountUp {...stat} />
+                </dd>
+                <dd aria-hidden className="mt-2.5 font-mono text-xs leading-snug text-text-muted">
+                  {stat.label}
+                </dd>
+              </motion.div>
+            ))}
+          </dl>
+        </aside>
       </div>
-    </section>
+
+      {/* Photo strip: swipeable on mobile, staggered grid on desktop */}
+      <motion.ul
+        {...reveal(0.1)}
+        aria-label="Photos"
+        className="no-scrollbar -mx-5 mt-16 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 sm:-mx-8 sm:px-8 md:mx-0 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:px-0 lg:mt-24"
+      >
+        {GALLERY.map((img, i) => (
+          <li
+            key={img.src}
+            className={`w-[72%] shrink-0 snap-start sm:w-[45%] md:w-auto ${i % 2 ? 'md:mt-12' : ''}`}
+          >
+            <img
+              src={img.src}
+              alt={img.alt}
+              width={800}
+              height={600}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[4/3] w-full rounded-md object-cover"
+            />
+          </li>
+        ))}
+      </motion.ul>
+    </Section>
   );
 };
