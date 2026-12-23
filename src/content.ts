@@ -763,3 +763,401 @@ export const a11y = {
   sceneLabel:
     'Illustration: a night-time mountain road with four numbered stops and a bus at the start.',
 };
+
+/* ================================================================== /hire page (Phase 9 prompt) */
+
+/*
+ * The freelance page at /hire, for clients (design/Hire me · for freelance clients.png).
+ * Text marked `from design` is the PNG's; `from prompt` is the Phase 9 prompt's.
+ * TODO(content) marks values only you can give, and `drafted` marks text written for this
+ * page from existing content that you should read before launch.
+ */
+
+export type HireProjectType = 'mobile' | 'web' | 'ai';
+export type HireStage = 'idea' | 'designs' | 'existing';
+
+export interface HireScope {
+  title: string;
+  items: string[];
+  /** e.g. "6–8 weeks". null = not set yet: the card says the timeline comes after the call. */
+  timeline: string | null;
+}
+
+export interface HireCaseStudy {
+  slug: string; // matches the stop section on the main page: #stop-<slug>
+  title: string;
+  /** Small label above the title, e.g. "Mobile · Real-time". Empty = not shown. */
+  kicker: string;
+  tech: string[];
+  /** null = not written yet: the panel shows `pending` in its place. */
+  problem: string | null;
+  built: string | null;
+  forUsers: string | null;
+  video: string | null;
+  image?: string;
+}
+
+const hireRoute = (slug: string) => routeProjects.find((p) => p.slug === slug);
+
+export const hire = {
+  meta: {
+    title: 'Hire Sumit Kumar – React Native & AI developer', // from prompt
+  },
+  /** TODO(content): your Calendly link, e.g. "https://calendly.com/<you>/15min". Every "Book a call" button opens it. */
+  calendlyUrl: '',
+  /** TODO(content): your starting price, e.g. "$2,000". Empty = the FAQ leaves that sentence out. */
+  startingPrice: '',
+  nav: {
+    links: [
+      { label: 'Case studies', href: '#case-studies' },
+      { label: 'Services', href: '#services' },
+      { label: 'Process', href: '#process' },
+      { label: 'FAQ', href: '#faq' },
+    ], // from prompt
+    book: 'Book a call', // from prompt
+    logoHint: ', portfolio home',
+  },
+  hero: {
+    greeting: "Hi, I'm Sumit", // from design
+    role: 'Mobile & full-stack developer · India (IST)', // from design
+    status: 'Taking new freelance projects', // from prompt
+    headline: { lead: 'I build mobile apps and AI products ', accent: 'for startups.' }, // from prompt
+    sub: 'From idea to launch-ready MVP with React Native, Next.js, Node.js and AI. Fixed quotes, a demo every week, and code you fully own.', // from design
+    primaryCta: 'Book a free 15-min call', // from prompt
+    secondaryCta: { label: 'See case studies', href: '#case-studies' }, // from prompt
+    stats: [
+      { value: '10,000+', label: 'users served at SCM' },
+      { value: '2', label: 'remote internships' },
+      { value: '4', label: 'products built end to end' },
+    ], // from prompt
+  },
+  scoper: {
+    label: '// scope your project in 10 seconds', // from design
+    title: 'What are you building?', // from design
+    typeLabel: 'Project type',
+    types: [
+      { id: 'mobile', label: 'Mobile app' },
+      { id: 'web', label: 'Web app' },
+      { id: 'ai', label: 'AI feature' },
+    ] as { id: HireProjectType; label: string }[], // from prompt
+    stageLabel: 'Where are you now?', // from design
+    stages: [
+      { id: 'idea', label: 'Just an idea' },
+      { id: 'designs', label: 'Designs ready' },
+      { id: 'existing', label: 'Existing app' },
+    ] as { id: HireStage; label: string }[], // from prompt
+    timelineUnknown: 'timeline on the call',
+    note: 'Typical timeline. Your fixed quote comes after a short call.', // from design
+    cta: 'Get a fixed quote →', // from design
+    /*
+     * Mobile + Just an idea is from the design. The other eight are drafted from the design's
+     * service descriptions. TODO(content): read them, and set each timeline (null until you do).
+     */
+    results: {
+      mobile: {
+        idea: {
+          title: 'iOS + Android app (React Native)',
+          items: [
+            'Sign-up, profiles and core screens',
+            'Backend API and database',
+            'Push notifications and analytics',
+            'Store-ready builds for both platforms',
+          ],
+          timeline: '6–8 weeks',
+        }, // from design
+        designs: {
+          title: 'iOS + Android app (React Native)',
+          items: [
+            'Your designs built screen by screen',
+            'Backend API and database',
+            'Push notifications and analytics',
+            'Store-ready builds for both platforms',
+          ],
+          timeline: null, // TODO(content)
+        }, // drafted
+        existing: {
+          title: 'Improve your existing app',
+          items: [
+            'Code and performance review',
+            'New features from your roadmap',
+            'Bug fixes and crash reporting',
+            'Store releases for both platforms',
+          ],
+          timeline: null, // TODO(content)
+        }, // drafted
+      },
+      web: {
+        idea: {
+          title: 'Web app (Next.js + Node.js)',
+          items: [
+            'Sign-up, user roles and core pages',
+            'API and PostgreSQL database',
+            'Admin dashboard',
+            'Deployed to your own accounts',
+          ],
+          timeline: null, // TODO(content)
+        }, // drafted
+        designs: {
+          title: 'Web app (Next.js + Node.js)',
+          items: [
+            'Your designs built page by page',
+            'API and PostgreSQL database',
+            'Admin dashboard',
+            'Deployed to your own accounts',
+          ],
+          timeline: null, // TODO(content)
+        }, // drafted
+        existing: {
+          title: 'Improve your existing web app',
+          items: [
+            'Code review and quick wins',
+            'New features from your roadmap',
+            'Performance and reliability fixes',
+            'Releases to your hosting',
+          ],
+          timeline: null, // TODO(content)
+        }, // drafted
+      },
+      ai: {
+        idea: {
+          title: 'AI feature for your product',
+          items: [
+            'One clear use case: document chat, smart search, summaries or an automation',
+            'Connected to an LLM API',
+            'Your data wired in through a secure API',
+            'Shipped inside your app or as a web tool',
+          ],
+          timeline: null, // TODO(content)
+        }, // drafted
+        designs: {
+          title: 'AI feature for your product',
+          items: [
+            'Your designs built as specified',
+            'Connected to an LLM API',
+            'Your data wired in through a secure API',
+            'Shipped inside your app or as a web tool',
+          ],
+          timeline: null, // TODO(content)
+        }, // drafted
+        existing: {
+          title: 'Add AI to your existing app',
+          items: [
+            'Pick the use case with the most value',
+            'Connected to an LLM API',
+            'Built into your current codebase',
+            'Released to your users',
+          ],
+          timeline: null, // TODO(content)
+        }, // drafted
+      },
+    } satisfies Record<HireProjectType, Record<HireStage, HireScope>>,
+  },
+  techLabel: 'I ship with', // from design
+  tech: [
+    'React Native',
+    'Expo',
+    'Next.js',
+    'TypeScript',
+    'Node.js',
+    'PostgreSQL',
+    'Redis',
+    'LLM APIs',
+    'Docker',
+    'AWS',
+  ], // from design
+  services: {
+    label: '// what I can build for you', // from design
+    title: 'Three ways I can help', // from design
+    hint: "hover for what's included", // from design
+    includedLabel: "What's included",
+    cards: [
+      {
+        badge: 'APP',
+        title: 'Mobile app MVPs',
+        text: 'Cross-platform iOS and Android apps in React Native, from first screen to store-ready build.',
+        // The first list is the design's scoper list; the other two are drafted. TODO(content): review.
+        included: [
+          'Sign-up, profiles and core screens',
+          'Backend API and database',
+          'Push notifications and analytics',
+          'Store-ready builds for both platforms',
+        ],
+      },
+      {
+        badge: 'WEB',
+        title: 'Full-stack web apps',
+        text: 'SaaS products, dashboards and internal tools with Next.js, Node.js and PostgreSQL.',
+        included: [
+          'Auth, user roles and core pages',
+          'API and PostgreSQL database',
+          'Admin dashboards',
+          'Deployed to your own accounts',
+        ],
+      },
+      {
+        badge: 'AI',
+        title: 'AI features',
+        text: 'Add useful AI to your product: chat with documents, smart search, summaries and automations.',
+        included: [
+          'Chat with your documents',
+          'Smart search',
+          'Summaries and automations',
+          'Built into your existing product',
+        ],
+      },
+    ], // titles and text from design
+  },
+  caseStudies: {
+    label: '// case studies', // from design
+    title: "Products I've built end to end", // from design
+    problemLabel: 'The problem', // from design
+    builtLabel: 'What I built', // from design
+    forUsersLabel: 'What it does for users', // from design
+    pending: 'Write-up coming soon.',
+    techLabel: 'Built with',
+    likeThis: 'I want something like this', // from prompt
+    fullCaseStudy: 'Full case study', // from prompt
+    videoPlaceholder: (title: string) => `Demo video: ${title}`, // from design
+    items: [
+      {
+        slug: 'devbus',
+        title: 'DevBus',
+        kicker: 'Mobile · Real-time', // from design
+        tech: ['React Native', 'Expo', 'Node.js', 'PostGIS', 'Redis Streams', 'Socket.IO'], // from design
+        problem:
+          'Hill-route buses in Himachal have no live tracking, so riders wait at stops without knowing when the bus will come.', // from design
+        built:
+          'An Android app where riders on board share GPS in the background, a Redis Streams pipeline that map-matches and merges their points, and live updates over Socket.IO.', // from design
+        forUsers:
+          'Riders see buses moving on the map, get arrival predictions and receive a push alert before their bus reaches the stop.', // from design
+        video: hireRoute('devbus')?.video ?? null,
+      },
+      {
+        slug: 'nexa',
+        title: 'Nexa',
+        kicker: '', // TODO(content)
+        tech: [], // TODO(content)
+        problem: null, // TODO(content)
+        built: null, // TODO(content)
+        forUsers: null, // TODO(content)
+        video: null, // TODO(content)
+      },
+      {
+        slug: 'hawkeye-ai',
+        title: 'HawkEye AI',
+        kicker: 'AI · Real-time', // drafted from the project description
+        tech: hireRoute('hawkeye-ai')?.tech ?? [],
+        // Drafted from the HawkEye AI description and résumé bullet. TODO(content): review.
+        problem: 'Spotting attacks by reading server logs by hand is slow.',
+        built:
+          'A real-time pipeline that streams server logs over WebSockets into AI threat detection, attack diagnosis and automated firewall rules.',
+        forUsers:
+          'Threats are identified 60% faster than with manual log triage, across 1K+ events a day, with firewall rules generated at 98.4% confidence.',
+        video: null, // TODO(content)
+        image: hawkeyeImg,
+      },
+      {
+        slug: 'devconnect',
+        title: 'DevConnect',
+        kicker: '', // TODO(content)
+        tech: ['React Native'],
+        problem: null, // TODO(content)
+        built: null, // TODO(content)
+        forUsers: null, // TODO(content)
+        video: null, // TODO(content)
+      },
+    ] satisfies HireCaseStudy[],
+  },
+  process: {
+    label: "// how we'd work together", // from design
+    title: 'No surprises, from call to launch', // from design
+    sub: 'Tap a stop to see what happens there.', // from design
+    stopLabel: 'STOP', // from design: "STOP 01 · Day 1"
+    busLabel: (title: string) => `The bus is at: ${title}`,
+    stops: [
+      {
+        when: 'Day 1',
+        title: 'Free call',
+        text: 'We talk through your idea, users and budget. I ask the awkward questions early.',
+      },
+      {
+        when: 'Day 2-3',
+        title: 'Fixed quote',
+        text: 'A written scope, timeline and price. No hourly surprises, no hidden extras.',
+      },
+      {
+        when: 'Every week',
+        title: 'Weekly demos',
+        text: 'You get a working build to try every week, plus short async updates in between.',
+      },
+      {
+        when: 'Final week',
+        title: 'Launch + handover',
+        text: 'Deployed, documented and in your accounts. 30 days of bug fixes included.',
+      },
+    ], // from design
+  },
+  why: {
+    title: 'Why work with me', // screen readers only: the design has no visible heading here
+    cards: [
+      {
+        title: 'Shipped to real users',
+        text: 'Two remote internships building production apps and APIs, including systems serving 10,000+ users.',
+      },
+      {
+        title: 'Mobile and backend in one person',
+        text: 'One developer for the app, the API and the database, so nothing gets lost between teams.',
+      },
+      {
+        title: 'Clear and on time',
+        text: 'Fixed scope, weekly demos and written updates. You always know what is done and what is next.',
+      },
+    ], // from design
+  },
+  faq: {
+    label: '// questions clients ask', // from design
+    title: 'FAQ', // from design
+    // Questions from design. Answers: "after launch" is from design; the others are drafted
+    // from the page's own promises. TODO(content): confirm the time-zone and NDA answers.
+    items: [
+      {
+        q: 'How much does a project cost?',
+        a: (price: string) =>
+          `Every project gets a fixed price, agreed after a free 15-minute call once we know the scope.${price ? ` Projects start at ${price}.` : ''}`,
+      },
+      {
+        q: 'Who owns the code?',
+        a: () =>
+          'You do. At handover everything is deployed, documented and in your own accounts, and the code is yours to keep.',
+      },
+      {
+        q: 'How do we communicate across time zones?',
+        a: () =>
+          "I'm in India (IST) and work async: a working build to try every week, short written updates in between, and a call when it helps.",
+      },
+      {
+        q: 'What happens after launch?',
+        a: () =>
+          'Bug fixes are included for 30 days. After that, I can keep improving the product on a monthly plan.',
+      },
+      {
+        q: 'Can you sign an NDA?',
+        a: () => "Yes. I'm happy to sign your NDA before you share the details.",
+      },
+    ],
+  },
+  booking: {
+    label: '// next stop: your project', // from design
+    title: "Tell me what you're building.", // from prompt
+    sub: 'A free 15-minute call with me directly, no sales team. You leave with a clear plan and a fixed quote, whether or not we work together.', // from design
+    primaryCta: 'Book a free 15-min call', // from design
+    copyEmail: (email: string) => `Copy ${email}`,
+    copied: '✓ Email copied', // from prompt
+    note: 'Replies within 24 hours · Upwork contracts welcome', // from design
+  },
+  footer: {
+    text: 'Sumit Kumar · Mobile & full-stack developer', // from design
+    portfolio: 'Portfolio', // from design
+    github: 'GitHub', // from design
+  },
+};

@@ -1,0 +1,98 @@
+/*
+ * Styles for the /hire page. Tailwind scans only the hire page's own files, so this stylesheet
+ * stays small (the portfolio's index.css covers the rest of the site).
+ */
+@import 'tailwindcss' source(none);
+@source '../components/hire';
+@source '../hire';
+@import '../styles/tokens.css';
+@import '../styles/base.css';
+
+@layer base {
+  ::selection {
+    @apply bg-saffron/30 text-ink;
+  }
+}
+
+/*
+ * Service cards: on touch screens the "what's included" list is always open. With a mouse, it
+ * opens when the card is hovered or focused, and the card lifts (no lift under reduced motion).
+ */
+.hire-service-included {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.hire-service-hint {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hire-service {
+    transition:
+      translate var(--duration-base) var(--ease-out),
+      border-color var(--duration-base),
+      box-shadow var(--duration-base);
+  }
+
+  .hire-service:hover,
+  .hire-service:focus-within,
+  .hire-service:focus-visible {
+    translate: 0 -6px;
+    border-color: var(--color-line-strong);
+    box-shadow: 0 22px 44px -24px rgb(0 0 0 / 0.7);
+  }
+
+  .hire-service-hint {
+    display: block;
+  }
+
+  .hire-service-included {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--duration-base) var(--ease-out),
+      opacity var(--duration-base);
+  }
+
+  .hire-service:hover .hire-service-included,
+  .hire-service:focus-within .hire-service-included,
+  .hire-service:focus-visible .hire-service-included {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hire-service:hover,
+  .hire-service:focus-within,
+  .hire-service:focus-visible {
+    translate: none;
+  }
+}
+
+/* The design's body copy is set a touch tighter than the portfolio's. */
+body {
+  letter-spacing: -0.008em;
+}
+
+/*
+ * Below the hero, sections skip layout and paint until they come near the viewport: on a phone
+ * this is most of the page's load-time work. The estimated heights are near the real ones, and
+ * "auto" remembers each section's real height once it has been shown. Once a link has targeted
+ * a section (#book, #faq…), every section renders, so the jump lands exactly.
+ */
+#main > section,
+#main > [data-island] > section,
+body footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+
+  @variant md {
+    contain-intrinsic-size: auto 600px;
+  }
+
+  html:has(:target) & {
+    content-visibility: visible;
+  }
+}

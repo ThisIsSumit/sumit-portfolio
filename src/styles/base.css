@@ -1,0 +1,73 @@
+/*
+ * Base styles shared by the portfolio (src/index.css) and the /hire page (src/hire/hire.css):
+ * page defaults, the saffron focus ring, the global reduced-motion rule and two utilities.
+ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* clip, not hidden: hidden would make body a scroll container and break position: sticky. */
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-sky font-body text-ink antialiased;
+    overflow-x: clip;
+    width: 100%;
+  }
+
+  /* Keep anchored sections clear of the fixed navbar */
+  section[id] {
+    scroll-margin-top: 4rem;
+  }
+
+  /* Visible focus ring in saffron everywhere (Phase 8). */
+  :focus-visible {
+    @apply rounded-sm outline-2 outline-offset-4 outline-saffron;
+  }
+}
+
+/*
+ * Global reduced-motion rule: every CSS animation and transition finishes instantly and
+ * stops looping. Components with JS-driven motion check prefers-reduced-motion as well.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Touch target: grows the clickable area to at least 44×44px around elements the design
+ * draws smaller (40px pills, 33px terminal chips, route links), without changing their look.
+ */
+@utility touch-hit {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

@@ -21,6 +21,9 @@ jobs:
     env:
       VITE_EMAIL_ADDRESS: ${{ secrets.VITE_EMAIL_ADDRESS }}
       VITE_BASE_PATH: ${{ secrets.VITE_BASE_PATH }}
+      # Optional /hire click tracking: set one as a repository variable (Settings → Variables).
+      VITE_PLAUSIBLE_DOMAIN: ${{ vars.VITE_PLAUSIBLE_DOMAIN }}
+      VITE_GA4_ID: ${{ vars.VITE_GA4_ID }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

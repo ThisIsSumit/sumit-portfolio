@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 // A NODE_ENV=development left in the shell (or the user environment) would make `vite build`
@@ -29,6 +30,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {
+      // Two pages: the portfolio, and /hire (its own lightweight bundle, see src/hire/main.tsx).
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        hire: fileURLToPath(new URL('./hire/index.html', import.meta.url)),
+      },
       output: {
         // Separate long-lived vendor chunks so redeploys only bust the small app chunk.
         // React (with jsx-runtime and scheduler) stays out of the motion chunk, so the first
