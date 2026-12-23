@@ -609,8 +609,9 @@ export const otherTools = ['Notion', 'Slack'];
 
 export const contactSection = {
   label: '// end of the route', // from design
-  // Existing headline. TODO(design): PNG shows "Let's build something that moves."
-  headline: { lines: ["Let's build something"], accent: 'together.' },
+  // Phase 7 prompt + design (was "Let's build something together."). The accent word is saffron.
+  headline: { lines: ["Let's build something", 'that'], accent: 'moves.' },
+  // Existing intro. TODO(design): the depot design has no slot for it, so it is not shown.
   intro:
     'Have a role, a project or an idea in mind? My inbox is open — I usually reply within a couple of days.',
   buttons: [
@@ -620,15 +621,28 @@ export const contactSection = {
     { label: 'Résumé', kind: 'resume', icon: '↓' }, // from design
   ],
   depotSign: 'Depot', // from design
+  linksLabel: 'Contact links',
   copyEmail: 'Copy email address',
   copiedEmail: 'Email copied',
 };
 
-const commandList = ['help', 'whoami', 'projects', 'skills', 'hire sumit', 'clear'] as const;
+// Phase 7 prompt: help, whoami, projects, skills, contact, hire sumit, clear.
+const commandList = [
+  'help',
+  'whoami',
+  'projects',
+  'skills',
+  'contact',
+  'hire sumit',
+  'clear',
+] as const;
 export type TerminalCommand = (typeof commandList)[number];
 
 export const terminal = {
   title: 'sumit@depot: ~', // from design
+  inputLabel: 'Terminal command',
+  outputLabel: 'Terminal output',
+  quickLabel: 'Quick commands',
   prompt: '$',
   welcome: [
     'welcome to the depot. the route ends here, the next one starts with you.', // from design
@@ -644,7 +658,8 @@ export const terminal = {
       '  whoami      who is driving this bus',
       '  projects    the stops on the route',
       '  skills      what is in the toolbox',
-      '  hire sumit  send me a message',
+      '  contact     email, LinkedIn, GitHub, résumé',
+      '  hire sumit  send me an email',
       '  clear       clear the screen',
     ],
     whoami: [
@@ -657,12 +672,23 @@ export const terminal = {
     skills: skillCategories.map(
       (c) => `  ${c.label.padEnd(10)} ${c.skills.map((s) => s.name).join(', ')}`,
     ),
-    'hire sumit': ['opening the message form…'],
+    contact: [
+      ...(site.email ? [`  email     ${site.email}`] : []),
+      `  linkedin  ${site.linkedinUrl}`,
+      `  github    ${site.githubUrl}`,
+      `  résumé    ${site.resumeUrl}`,
+    ],
+    // Printed in saffron; your email app opens 1 second later (Phase 7 prompt).
+    'hire sumit': ['opening your email app…'],
     clear: [],
   } satisfies Record<TerminalCommand, string[]>,
   /** {email} is replaced at render time; the line is skipped if no email is configured. */
   hireEmailLine: 'or write to {email}',
-  notFound: (cmd: string) => `command not found: ${cmd}. type 'help'.`,
+  /** Shown instead of the email line when no email is configured: nothing to open. */
+  hireNoEmail: 'no email configured — find me on LinkedIn: {linkedin}',
+  notFound: (cmd: string) => `command not found: ${cmd}. try help`, // Phase 7 prompt
+  /** Delay before the mailto: link opens after "hire sumit" (Phase 7 prompt). */
+  hireDelayMs: 1000,
 };
 
 /* Contact form (existing). */
@@ -687,7 +713,8 @@ export const contactForm = {
 /* ================================================================== Footer */
 
 export const footer = {
-  // Existing text. TODO(design): PNG shows "Designed and built by Sumit Kumar · React Three Fiber · 2026".
+  // Existing text, shown in the footer pill as "© {year} Sumit Kumar · {credit} · {stack}".
+  // TODO(design): PNG shows "Designed and built by Sumit Kumar · React Three Fiber · 2026".
   credit: 'Designed & built by hand',
   stack: 'React · Tailwind CSS · Motion',
   toTop: 'Top',

@@ -16,8 +16,7 @@ import { ProjectStops } from './components/stops/ProjectStops';
 import { ExperienceTowns } from './components/experience/ExperienceTowns';
 import { SkillsSection } from './components/skills/SkillsSection';
 import { Education } from './components/Education';
-import { Contact } from './components/Contact';
-import { Footer } from './components/Footer';
+import { DepotContact, DepotFooter } from './components/contact/DepotContact';
 import { BackgroundScene } from './scene/BackgroundScene';
 import { useRouteScroll } from './scene/useRouteScroll';
 
@@ -28,8 +27,8 @@ export default function App() {
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   useMotionValueEvent(scrollY, 'change', (y) => {
-    // Hidden on the project stops and the experience towns, whose designs use that corner.
-    const covered = ['work', 'experience'].some((id) => {
+    // Hidden on the project stops, the experience towns and the depot, whose designs use that corner.
+    const covered = ['work', 'experience', 'contact'].some((id) => {
       const r = document.getElementById(id)?.getBoundingClientRect();
       return !!r && r.top < window.innerHeight && r.bottom > 0;
     });
@@ -64,10 +63,10 @@ export default function App() {
         <ExperienceTowns />
         <SkillsSection />
         <Education />
-        <Contact />
+        <DepotContact />
       </main>
 
-      <Footer />
+      <DepotFooter />
 
       <AnimatePresence>
         {showScrollTop && (

@@ -10,7 +10,7 @@ import { type Layer, type Point, type Star, smoothPath } from './route';
 export const EXTENT = { left: -760, right: 2200 } as const;
 
 /** Mirror a traced silhouette past both edges of the frame so it covers EXTENT. */
-function extend(points: Point[]): Point[] {
+export function extend(points: Point[]): Point[] {
   const inner = points.filter(([x]) => x >= 0 && x <= 1440);
   const left = inner
     .filter(([x]) => x > 0 && x <= -EXTENT.left + 40)
