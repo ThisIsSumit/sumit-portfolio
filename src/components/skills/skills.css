@@ -1,0 +1,156 @@
+/*
+ * Skills orbit: a CSS 3D ring tilted back 68deg, chips riding it around the core.
+ * One registered custom property (--orbit-turn) drives the spin; every chip rotates by it on
+ * its arm and back by it on its face, so its text stays upright and facing the viewer.
+ * Under prefers-reduced-motion nothing spins: the chips sit still on the ring.
+ */
+
+@property --orbit-turn {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.skill-orbit {
+  --orbit-r: 267px; /* ring radius (design ellipse 534 × 205 px at 1440) */
+  --orbit-tilt: 68deg;
+  --orbit-lift: 44px; /* chips float this far above the ring */
+  --orbit-turn: 0deg;
+  perspective: 1150px;
+  perspective-origin: 50% var(--orbit-cy);
+}
+
+.skill-orbit__plane {
+  position: absolute;
+  left: 50%;
+  top: var(--orbit-cy);
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--orbit-tilt));
+}
+
+.skill-orbit[data-spin] .skill-orbit__plane {
+  animation: skill-orbit-turn 56s linear infinite;
+}
+
+.skill-orbit[data-paused] .skill-orbit__plane {
+  animation-play-state: paused;
+}
+
+@keyframes skill-orbit-turn {
+  to {
+    --orbit-turn: 360deg;
+  }
+}
+
+.skill-orbit__ring {
+  position: absolute;
+  left: calc(-1 * var(--orbit-r));
+  top: calc(-1 * var(--orbit-r));
+  width: calc(2 * var(--orbit-r));
+  height: calc(2 * var(--orbit-r));
+  border: 1.5px dashed color-mix(in oklab, var(--color-line-strong) 85%, transparent);
+  border-radius: 50%;
+}
+
+.skill-orbit__arm,
+.skill-orbit__fly,
+.skill-orbit__face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+}
+
+.skill-orbit__arm {
+  transform: rotateZ(calc(var(--a) + var(--orbit-turn)));
+}
+
+.skill-orbit__fly {
+  transform: translateX(var(--orbit-r));
+  animation: skill-orbit-fly 760ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i) * 55ms);
+}
+
+@keyframes skill-orbit-fly {
+  from {
+    transform: translateX(0);
+  }
+}
+
+.skill-orbit__face {
+  transform: rotateZ(calc(-1 * (var(--a) + var(--orbit-turn)))) translateZ(var(--orbit-lift))
+    rotateX(calc(-1 * var(--orbit-tilt)));
+}
+
+.skill-orbit__chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  white-space: nowrap;
+  transition:
+    opacity 240ms ease-in,
+    scale 240ms ease-in;
+  animation: skill-orbit-chip-in 760ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i) * 55ms);
+}
+
+@keyframes skill-orbit-chip-in {
+  from {
+    opacity: 0;
+    scale: 0.35;
+  }
+}
+
+.skill-orbit[data-leaving] .skill-orbit__chip {
+  opacity: 0;
+  scale: 0.6;
+}
+
+.skill-orbit__core {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  /* Sits on the ring's centre; perspective puts the ring's visual centre ~24px lower, as drawn. */
+  transform: rotateX(calc(-1 * var(--orbit-tilt)));
+}
+
+.skill-orbit__core-label {
+  animation: skill-orbit-core-in 420ms var(--ease-out) backwards;
+}
+
+@keyframes skill-orbit-core-in {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+.skill-row-in {
+  animation: skill-row-in 420ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i) * 35ms);
+}
+
+@keyframes skill-row-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-orbit .skill-orbit__plane,
+  .skill-orbit__fly,
+  .skill-orbit__chip,
+  .skill-orbit__core-label,
+  .skill-row-in {
+    animation: none !important;
+  }
+
+  .skill-orbit__chip {
+    transition: none !important;
+  }
+}

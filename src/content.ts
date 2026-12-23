@@ -511,6 +511,9 @@ export const skillsSection = {
   label: "// what's in the toolbox", // from design
   title: 'Skills',
   intro: 'Pick a category: the orbit shows what I reach for, and where I’ve used it.', // from design
+  categoriesLabel: 'Skill categories',
+  listLabel: (category: string) => `${category} skills and where I used them`,
+  status: (category: string, count: number) => `${category}: ${count} skills`,
   // Existing intro; the design has no slot for it. TODO(design): keep or drop.
   legacyIntro:
     'Change is inevitable, so I keep exploring new technology — learn it the minimal way, then build something real with it to see how well I did.',
@@ -529,19 +532,19 @@ export const skillCategories: SkillCategory[] = [
     skills: [
       { name: 'React Native', usedIn: 'DevConnect, DevBus' }, // from design
       { name: 'Expo', usedIn: 'dev builds, push, location' }, // from design
-      { name: 'Flutter', usedIn: 'two production internships' }, // from design (matches SCM + Grocery on Wheels)
+      { name: 'Flutter', usedIn: 'two production internships' }, // from design (matches SCM + Grocery On Wheels)
       { name: 'Reanimated', usedIn: '60 FPS animations' }, // from design
       { name: 'Firebase', usedIn: 'auth, chat, notifications' }, // from design
       { name: 'Background location', usedIn: 'DevBus foreground service' }, // from design
-      { name: 'Dart', usedIn: 'Grocery on Wheels' },
-      { name: 'State Management', usedIn: 'Grocery on Wheels' },
+      { name: 'Dart', usedIn: 'Grocery On Wheels' },
+      { name: 'State Management', usedIn: 'Grocery On Wheels' },
       { name: 'Hive', usedIn: 'LinguaChat' },
     ],
   },
   {
     id: 'web',
     label: 'Web',
-    core: '', // TODO(design): orbit centre label for this tab
+    core: 'TS', // Phase 6 prompt
     skills: [
       { name: 'React', usedIn: 'Money Manager, Pragament Tech Solutions' },
       { name: 'Next.js', usedIn: null }, // TODO(content)
@@ -552,13 +555,14 @@ export const skillCategories: SkillCategory[] = [
   {
     id: 'backend',
     label: 'Backend',
-    core: '', // TODO(design)
+    core: 'API', // Phase 6 prompt
     skills: [
-      { name: 'Spring Boot', usedIn: 'SCM Software Lab, Pragament Tech Solutions, Money Manager' },
+      { name: 'Spring Boot', usedIn: 'SCM Software Labs, Pragament Tech Solutions, Money Manager' },
       { name: 'Node.js', usedIn: 'DocuSense, Shiksha Saathi, LinguaChat' },
-      { name: 'Java', usedIn: 'SCM Software Lab, Pragament Tech Solutions' },
-      { name: 'REST APIs', usedIn: '15+ APIs at SCM Software Lab' },
-      { name: 'Kafka', usedIn: 'SCM Software Lab' },
+      { name: 'Java', usedIn: 'SCM Software Labs, Pragament Tech Solutions' },
+      // TODO(content): "15+" comes from the earlier site; the résumé gives no API count.
+      { name: 'REST APIs', usedIn: '15+ APIs at SCM Software Labs' },
+      { name: 'Kafka', usedIn: 'SCM Software Labs' },
       { name: 'Microservices', usedIn: 'Pragament Tech Solutions' },
       { name: 'WebSockets', usedIn: 'HawkEye AI' },
       { name: 'Socket.IO', usedIn: 'LinguaChat' },
@@ -571,11 +575,11 @@ export const skillCategories: SkillCategory[] = [
   {
     id: 'ai-data',
     label: 'AI & Data',
-    core: '', // TODO(design)
+    core: 'AI', // Phase 6 prompt
     skills: [
       {
         name: 'PostgreSQL',
-        usedIn: 'SCM Software Lab, DocuSense, Shiksha Saathi, LinguaChat, Money Manager',
+        usedIn: 'SCM Software Labs, DocuSense, Shiksha Saathi, LinguaChat, Money Manager',
       },
       { name: 'RAG', usedIn: 'DocuSense' },
       { name: 'pgvector', usedIn: 'DocuSense' },
@@ -590,7 +594,7 @@ export const skillCategories: SkillCategory[] = [
   {
     id: 'devops',
     label: 'DevOps',
-    core: '', // TODO(design)
+    core: 'OPS', // Phase 6 prompt
     skills: [
       { name: 'Docker', usedIn: 'HawkEye AI' },
       { name: 'Git & GitHub', usedIn: null }, // TODO(content)

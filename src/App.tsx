@@ -14,7 +14,7 @@ import { About } from './components/About';
 import { Projects } from './components/Projects';
 import { ProjectStops } from './components/stops/ProjectStops';
 import { ExperienceTowns } from './components/experience/ExperienceTowns';
-import { TechStack } from './components/TechStack';
+import { SkillsSection } from './components/skills/SkillsSection';
 import { Education } from './components/Education';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
@@ -62,7 +62,7 @@ export default function App() {
         {/* TODO(content): the earlier project grid, kept so no project is lost; trim or remove later. */}
         <Projects />
         <ExperienceTowns />
-        <TechStack />
+        <SkillsSection />
         <Education />
         <Contact />
       </main>
