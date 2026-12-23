@@ -13,7 +13,7 @@ import { Hero } from './components/Hero';
 import { About } from './components/About';
 import { Projects } from './components/Projects';
 import { ProjectStops } from './components/stops/ProjectStops';
-import { Experience } from './components/Experience';
+import { ExperienceTowns } from './components/experience/ExperienceTowns';
 import { TechStack } from './components/TechStack';
 import { Education } from './components/Education';
 import { Contact } from './components/Contact';
@@ -28,10 +28,12 @@ export default function App() {
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   useMotionValueEvent(scrollY, 'change', (y) => {
-    // Hidden on the project stops, whose design has nothing in that corner.
-    const work = document.getElementById('work')?.getBoundingClientRect();
-    const inWork = !!work && work.top < window.innerHeight && work.bottom > 0;
-    setShowScrollTop(y > 900 && !inWork);
+    // Hidden on the project stops and the experience towns, whose designs use that corner.
+    const covered = ['work', 'experience'].some((id) => {
+      const r = document.getElementById(id)?.getBoundingClientRect();
+      return !!r && r.top < window.innerHeight && r.bottom > 0;
+    });
+    setShowScrollTop(y > 900 && !covered);
   });
 
   return (
@@ -59,7 +61,7 @@ export default function App() {
         <ProjectStops />
         {/* TODO(content): the earlier project grid, kept so no project is lost; trim or remove later. */}
         <Projects />
-        <Experience />
+        <ExperienceTowns />
         <TechStack />
         <Education />
         <Contact />

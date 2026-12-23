@@ -80,6 +80,8 @@ export interface ExperienceEntry {
   company: string;
   role: string;
   period: string;
+  /** Compact date shown on the town card, e.g. "May–Aug 2025". */
+  periodLabel?: string;
   location: string;
   highlights: Metric[]; // 3 stats on the town card
   summary: string; // one paragraph on the town card
@@ -411,19 +413,23 @@ export const experienceSection = {
 /** In route order: the earlier town comes first (left), as in the design. */
 export const experiences: ExperienceEntry[] = [
   {
-    company: 'SCM Software Lab', // TODO(design): PNG spells it "SCM Software Labs"
-    role: 'Software Engineer Intern', // TODO(design): PNG says "SDE Intern, Backend & Mobile"
-    period: 'May 2025 – Aug 2025', // PNG: "MAY-AUG 2025" (same dates)
-    location: 'Remote', // from design
-    // TODO(design): PNG shows "10K+ users served · 98% Kafka delivery · 80% faster startup".
+    // Name, role, dates and stats as on the résumé (Sumit_Kumar_Resume.pdf); the design agrees.
+    // Previously "SCM Software Lab", "Software Engineer Intern", 500+ daily orders / 1K+ Kafka events / 15+ REST APIs.
+    company: 'SCM Software Labs',
+    role: 'SDE Intern, Backend & Mobile',
+    period: 'May 2025 – Aug 2025',
+    periodLabel: 'May–Aug 2025', // from design
+    location: 'Remote',
     highlights: [
-      { value: '500+', label: 'daily orders' },
-      { value: '1K+', label: 'Kafka events / day' },
-      { value: '15+', label: 'REST APIs' },
+      { value: '10K+', label: 'users served' }, // résumé: "serving 10K+ users"
+      { value: '98%', label: 'Kafka delivery' }, // résumé: "98% delivery reliability" (Kafka in its stack)
+      { value: '80%', label: 'faster startup' }, // résumé: "80% reduction in server startup times"
     ],
-    // from design. TODO(content): JWT/RBAC and Docker + AWS are not in your existing content; confirm.
+    // from design; matches the résumé bullets (JWT RBAC, GPS tracking, Docker on AWS EC2, Kafka).
     summary:
       'Spring Boot APIs with JWT and RBAC, Kafka messaging, live GPS tracking in the delivery app, Docker + AWS deploys.',
+    // TODO(content): these detail bullets are from the earlier site and use different numbers from
+    // the résumé. They are not shown in the new design.
     points: [
       'Built the complete Flutter delivery partner app supporting order flow, delivery tracking, and wallet features for 500+ daily orders.',
       'Developed 15+ REST APIs using Spring Boot and PostgreSQL to power real-time delivery and order operations.',
@@ -433,19 +439,22 @@ export const experiences: ExperienceEntry[] = [
     technologies: ['Flutter', 'Java', 'Spring Boot', 'PostgreSQL', 'Kafka'],
   },
   {
-    company: 'Grocery on Wheels', // PNG: "Grocery On Wheels"
-    role: 'Flutter Developer Intern', // TODO(design): PNG says "Full Stack Developer Intern"
+    // As on the résumé; the design agrees. Previously "Grocery on Wheels", "Flutter Developer Intern",
+    // ~40% faster app / 200+ support chats / 20+ features.
+    company: 'Grocery On Wheels',
+    role: 'Full Stack Developer Intern',
     period: 'Oct 2025 – Mar 2026',
-    location: 'Remote', // from design
-    // TODO(design): PNG shows "80% faster cold start · 60 FPS held · Hive offline caching".
+    periodLabel: 'Oct 2025–Mar 2026', // from design
+    location: 'Remote',
     highlights: [
-      { value: '~40%', label: 'faster app' },
-      { value: '200+', label: 'support chats / day' },
-      { value: '20+', label: 'features shipped' },
+      { value: '80%', label: 'faster cold start' }, // résumé: "diminishing cold-start time by 80%"
+      { value: '60', label: 'FPS held' }, // résumé: "a consistent 60 FPS frame rate"
+      { value: 'Hive', label: 'offline caching' }, // résumé: "Hive offline caching"
     ],
-    // from design. TODO(content): Node.js, Hive, Dart isolates and payment debugging are not in your existing content; confirm.
+    // from design; matches the résumé (Node.js stack, Hive caching, Dart isolates, payment fixes).
     summary:
       'Node.js REST APIs in the mobile app, Hive offline caching, Dart isolates, production payment debugging.',
+    // TODO(content): earlier-site bullets with numbers that differ from the résumé; not shown.
     points: [
       'Developed 20+ cross-platform features using Flutter with a scalable and reusable architecture.',
       'Implemented real-time in-app customer support chat handling 200+ user interactions daily.',
