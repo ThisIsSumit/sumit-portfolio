@@ -1,0 +1,43 @@
+import { useSyncExternalStore } from 'react';
+
+/**
+ * pending  – deciding / loading the 3D chunk (the SVG hero is shown)
+ * 3d       – the canvas has rendered its first frame
+ * fallback – SVG only: no WebGL, low-end device, too slow, or ?scene=svg
+ */
+export type SceneMode = 'pending' | '3d' | 'fallback';
+
+let mode: SceneMode = 'pending';
+const listeners = new Set<() => void>();
+
+export function setSceneMode(next: SceneMode) {
+  // fallback is terminal: once 3D has been given up on, it stays off.
+  if (mode === next || mode === 'fallback') return;
+  mode = next;
+  listeners.forEach((l) => l());
+}
+
+export function useSceneMode(): SceneMode {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => mode,
+    () => 'pending',
+  );
+}
+
+/**
+ * Per-frame route state, written by the scroll driver and read inside the render loop.
+ * Plain mutable object on purpose: no React re-render per scroll event.
+ */
+export const routeState = {
+  /** 0 → 1 while scrolling through #work. */
+  progress: 0,
+  /** performance.now() of the last scroll update. */
+  lastScrollAt: 0,
+  /** Hero or #work is on screen. */
+  visible: true,
+  reducedMotion: false,
+};

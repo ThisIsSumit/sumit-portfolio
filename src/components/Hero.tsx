@@ -1,15 +1,24 @@
 import { hero } from '../content';
+import { cn } from '../lib/utils';
+import { useSceneMode } from '../scene/sceneStore';
 import { HillScene } from './hero/HillScene';
 
 /** Hill-route hero: 2D text over the scene. Layout measured from design/Hero · the hill route.png (1440×900). */
 export const Hero = () => {
+  // The SVG scene shows while the 3D canvas loads, and permanently on fallback devices.
+  const show3d = useSceneMode() === '3d';
   return (
     <section
       id="hero"
       aria-labelledby="hero-title"
-      className="relative isolate flex min-h-svh flex-col overflow-hidden bg-sky lg:h-svh lg:min-h-[760px]"
+      className="relative isolate flex min-h-svh flex-col overflow-hidden lg:h-svh lg:min-h-[760px]"
     >
-      <HillScene className="absolute inset-0 -z-10 h-full w-full" />
+      <HillScene
+        className={cn(
+          'absolute inset-0 -z-10 h-full w-full transition-[opacity,visibility] duration-700',
+          show3d && 'invisible opacity-0',
+        )}
+      />
 
       <div className="mx-auto w-full max-w-[1440px] px-[var(--gutter)] pt-28 pb-40 lg:pt-[171px]">
         <p className="font-mono text-mono leading-5 text-mint">{hero.label}</p>

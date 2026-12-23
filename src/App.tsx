@@ -17,8 +17,11 @@ import { TechStack } from './components/TechStack';
 import { Education } from './components/Education';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
+import { BackgroundScene } from './scene/BackgroundScene';
+import { useRouteScroll } from './scene/useRouteScroll';
 
 export default function App() {
+  useRouteScroll();
   const { scrollY, scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -41,6 +44,7 @@ export default function App() {
         style={{ scaleX }}
       />
 
+      <BackgroundScene />
       <Navbar />
 
       <main id="main">
