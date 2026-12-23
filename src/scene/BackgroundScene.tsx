@@ -14,7 +14,6 @@ export function BackgroundScene() {
   const [allowed] = useState(canRender3D);
   const mode = useSceneMode();
   const [visible, setVisible] = useState(true);
-  const [inWork, setInWork] = useState(false);
 
   useEffect(() => {
     if (!allowed) setSceneMode('fallback');
@@ -29,7 +28,6 @@ export function BackgroundScene() {
       const v = [...seen.values()].some(Boolean);
       routeState.visible = v;
       setVisible(v);
-      setInWork(work ? Boolean(seen.get(work)) : false);
     });
     [hero, work].forEach((el) => el && observer.observe(el));
     return () => observer.disconnect();
@@ -47,11 +45,6 @@ export function BackgroundScene() {
       <Suspense fallback={null}>
         <HillCanvas />
       </Suspense>
-      {/* TODO(phase 4): temporary scrim so the legacy project list stays readable over the scene. */}
-      <div
-        className="absolute inset-0 bg-sky/55 transition-opacity duration-500"
-        style={{ opacity: inWork ? 1 : 0 }}
-      />
     </div>
   );
 }

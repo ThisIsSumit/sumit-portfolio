@@ -89,6 +89,15 @@ function targetU(p: number, reduced: boolean) {
  * rides beside the bus at the stops, with the bus on the left and the road ahead on the
  * right. The camera blends from one to the other over the drive to stop 01.
  */
+const BUS_HALO = new THREE.MeshBasicMaterial({
+  map: GLOW,
+  transparent: true,
+  opacity: 0.35,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  toneMapped: false,
+});
+
 const CHASE = { distance: 7, height: 2.1, ahead: 2.6, lookUp: 1.25 };
 const UP = new THREE.Vector3(0, 1, 0);
 const tmp = { a: new THREE.Vector3(), b: new THREE.Vector3(), t: new THREE.Vector3() };
@@ -140,6 +149,8 @@ function Route() {
     camera.lookAt(tmp.b.lerpVectors(HERO_LOOK, s.look, w));
 
     motion.settling = Math.abs(target - s.u) > 1e-5;
+    // The halo marks the parked bus in the wide hero shot; close up it would wash it out.
+    BUS_HALO.opacity = 0.35 * (1 - w);
   });
 
   return (
@@ -148,16 +159,8 @@ function Route() {
         <Bus />
       </group>
       <Billboard position={[0, 0.45, 0]}>
-        <mesh renderOrder={1}>
+        <mesh renderOrder={1} material={BUS_HALO}>
           <planeGeometry args={[2.6, 2.6]} />
-          <meshBasicMaterial
-            map={GLOW}
-            transparent
-            opacity={0.35}
-            depthWrite={false}
-            blending={THREE.AdditiveBlending}
-            toneMapped={false}
-          />
         </mesh>
       </Billboard>
     </group>

@@ -12,6 +12,7 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { About } from './components/About';
 import { Projects } from './components/Projects';
+import { ProjectStops } from './components/stops/ProjectStops';
 import { Experience } from './components/Experience';
 import { TechStack } from './components/TechStack';
 import { Education } from './components/Education';
@@ -26,7 +27,12 @@ export default function App() {
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
   const [showScrollTop, setShowScrollTop] = useState(false);
 
-  useMotionValueEvent(scrollY, 'change', (y) => setShowScrollTop(y > 900));
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    // Hidden on the project stops, whose design has nothing in that corner.
+    const work = document.getElementById('work')?.getBoundingClientRect();
+    const inWork = !!work && work.top < window.innerHeight && work.bottom > 0;
+    setShowScrollTop(y > 900 && !inWork);
+  });
 
   return (
     // reducedMotion="user" disables transform/layout animation for visitors who ask for less motion.
@@ -50,6 +56,8 @@ export default function App() {
       <main id="main">
         <Hero />
         <About />
+        <ProjectStops />
+        {/* TODO(content): the earlier project grid, kept so no project is lost; trim or remove later. */}
         <Projects />
         <Experience />
         <TechStack />

@@ -202,7 +202,7 @@ export const routeProjects: RouteProject[] = [
       'Socket.IO',
     ], // from design
     highlights: [
-      // from design
+      // from design. TODO(content): DevBus is not on the résumé; confirm these three bullets.
       {
         lead: 'Android foreground service',
         text: 'shares rider GPS during a trip, queued in SQLite when the hills drop signal.',
@@ -233,11 +233,17 @@ export const routeProjects: RouteProject[] = [
     description:
       'Real-time threat intelligence pipeline: server logs stream over WebSockets into AI threat detection, attack diagnosis and automated firewall rules — processing 1K+ events a day.',
     tech: ['TypeScript', 'WebSockets', 'Docker', 'AI'],
+    // From the résumé bullet (Sumit_Kumar_Resume.pdf, Projects → HawkEye AI), split in three.
     highlights: [
-      { lead: '1K+', text: 'events per day' },
-      { lead: '60%', text: 'faster threat detection' },
-      { lead: '98.4%', text: 'AI confidence' },
+      { lead: 'Real-time WebSocket pipeline', text: 'processing 1K+ daily events.' },
+      { lead: '60% faster threat identification', text: 'than manual log triage.' },
+      {
+        lead: 'Auto-diagnoses attack patterns',
+        text: 'and generates firewall rules at 98.4% confidence.',
+      },
     ],
+    // TODO(content): the résumé also lists a Live Demo link for HawkEye AI; add its URL here.
+    // Résumé tech list: React, Express.js, TypeScript, Node.js, WebSockets, OpenRouter AI.
     links: [{ label: 'GitHub', href: `${GITHUB_URL}/hawkeye-ai`, kind: 'github' }],
     video: null, // TODO(content)
     image: hawkeyeImg,
@@ -257,12 +263,18 @@ export const routeProjects: RouteProject[] = [
 ];
 
 export const route = {
+  srTitle: 'Selected work', // existing section label, for screen readers
   panelTitle: 'The route', // from design
   stopLabel: 'Stop', // "STOP 02 / 04"
   signLabel: 'Stop', // bus-stop sign: "STOP 02"
   prevLabel: 'Previous stop',
   nextLabel: 'Next stop', // "Next stop: HawkEye AI →"
+  currentLabel: 'current stop', // screen-reader suffix in the route tracker
   videoPlaceholder: (title: string) => `${title} demo video`, // from design
+  videoLabel: (title: string) => `${title} demo video (muted)`,
+  techLabel: 'Built with',
+  highlightsLabel: 'Highlights',
+  linksLabel: (title: string) => `${title} links`,
 };
 
 /*

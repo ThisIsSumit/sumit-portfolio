@@ -5,10 +5,20 @@ import { cn } from '../lib/utils';
 /** Top navigation: SK mark + name, section links and the saffron-outlined résumé pill. */
 export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
+  // Hides while scrolling down past the hero (the stop screens have no nav in the
+  // design) and comes back on any scroll up.
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setIsScrolled(y > 24);
+      if (Math.abs(y - lastY) < 6) return;
+      setIsHidden(y > lastY && y > window.innerHeight * 0.6);
+      lastY = y;
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -40,8 +50,9 @@ export const Navbar = () => {
   return (
     <header
       className={cn(
-        'fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-300',
+        'fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,translate] duration-300 focus-within:translate-y-0',
         (isScrolled || isOpen) && 'bg-sky/85 backdrop-blur-md',
+        isHidden && !isOpen && '-translate-y-full',
       )}
     >
       <nav

@@ -236,7 +236,7 @@ export const Projects = () => {
   const close = useCallback(() => setSelected(null), []);
 
   return (
-    <Section id="work" index="02" label="Selected Work">
+    <Section id="more-work" index="02" label="Selected Work">
       <SectionTitle
         title="Things I've built"
         intro="From AI document intelligence to offline-first tools for rural classrooms — tap any project for the details."
