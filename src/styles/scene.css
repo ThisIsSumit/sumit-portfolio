@@ -1,0 +1,70 @@
+/* Hill-route scene animations (SVG hero). Every one of them stops under prefers-reduced-motion. */
+
+.hill-twinkle {
+  animation: hill-twinkle 4s ease-in-out infinite;
+}
+
+@keyframes hill-twinkle {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+.hill-mist {
+  animation: hill-mist-drift 26s ease-in-out infinite alternate;
+}
+
+.hill-mist--slow {
+  animation-duration: 38s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes hill-mist-drift {
+  from {
+    transform: translateX(-36px);
+  }
+  to {
+    transform: translateX(36px);
+  }
+}
+
+.hill-sun-rise {
+  animation: hill-sun-rise 2.4s var(--ease-out) 0.2s both;
+}
+
+@keyframes hill-sun-rise {
+  from {
+    transform: translateY(80px);
+  }
+}
+
+.hill-pin-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hill-pin-pulse 2.4s var(--ease-out) infinite;
+}
+
+@keyframes hill-pin-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hill-twinkle,
+  .hill-mist,
+  .hill-sun-rise {
+    animation: none;
+  }
+
+  /* The pulse ring would otherwise freeze at full opacity; hide it. */
+  .hill-pin-pulse {
+    animation: none;
+    opacity: 0;
+  }
+}

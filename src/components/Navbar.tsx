@@ -1,27 +1,11 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight } from 'lucide-react';
-import resumePdf from '../assets/resume.pdf';
+import { nav, site } from '../content';
 import { cn } from '../lib/utils';
-import { EASE_OUT } from '../lib/motion';
-import { useActiveSection } from '../lib/useActiveSection';
-import { SOCIAL_LINKS } from '../constants';
 
-const NAV_ITEMS = [
-  { label: 'About', id: 'about' },
-  { label: 'Work', id: 'work' },
-  { label: 'Experience', id: 'experience' },
-  { label: 'Stack', id: 'stack' },
-  { label: 'Education', id: 'education' },
-  { label: 'Contact', id: 'contact' },
-];
-
-const SECTION_IDS = NAV_ITEMS.map((item) => item.id);
-
+/** Top navigation: SK mark + name, section links and the saffron-outlined résumé pill. */
 export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const active = useActiveSection(SECTION_IDS);
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 24);
@@ -43,177 +27,107 @@ export const Navbar = () => {
     };
   }, [isOpen]);
 
+  const resume = (
+    <a
+      href={site.resumeUrl}
+      download={site.resumeFileName}
+      className="inline-flex h-[var(--size-button-sm)] items-center gap-1.5 rounded-pill border-2 border-saffron px-4 text-base font-semibold text-saffron transition-colors duration-200 hover:bg-saffron hover:text-ink-on-accent"
+    >
+      {nav.resume.label} <span aria-hidden>{nav.resume.icon}</span>
+    </a>
+  );
+
   return (
-    <>
+    <header
+      className={cn(
+        'fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-300',
+        (isScrolled || isOpen) && 'bg-sky/85 backdrop-blur-md',
+      )}
+    >
       <nav
         aria-label="Primary"
-        className={cn(
-          'fixed inset-x-0 top-0 z-50 px-5 transition-[background-color,border-color,padding] duration-300 sm:px-8 md:px-12',
-          isScrolled || isOpen
-            ? 'border-b border-white/[0.06] bg-background/85 py-2.5 backdrop-blur-md'
-            : 'border-b border-transparent py-4 md:py-5',
-        )}
+        className="mx-auto flex h-[84px] max-w-[1440px] items-center justify-between px-[var(--gutter)] lg:h-[100px]"
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-6">
-          <a
-            href="#hero"
-            aria-label="Sumit Kumar — back to top"
-            className="flex h-11 items-center gap-1.5 text-lg text-text-muted transition-colors hover:text-text-main"
+        <a href="#hero" aria-label={nav.logoLabel} className="flex items-center gap-3">
+          <span
+            aria-hidden
+            className="flex size-[var(--size-mark)] items-center justify-center rounded-md bg-saffron font-body text-[17px] font-extrabold text-ink-on-accent"
           >
-            <span aria-hidden className="font-mono text-sm">
-              &lt;
-            </span>
-            <span className="font-signature text-2xl text-text-main">Sumit</span>
-            <span aria-hidden className="font-mono text-sm">
-              /&gt;
-            </span>
-          </a>
+            {site.initials}
+          </span>
+          <span aria-hidden className="hidden text-[17px] font-semibold text-ink sm:block">
+            {site.name}
+          </span>
+        </a>
 
-          {/* Desktop */}
-          <div className="hidden items-center gap-8 md:flex lg:gap-10">
-            <ul className="flex items-center gap-6 lg:gap-8">
-              {NAV_ITEMS.map((item) => {
-                const isActive = active === item.id;
-                return (
-                  <li key={item.id}>
-                    <a
-                      href={`#${item.id}`}
-                      aria-current={isActive ? 'true' : undefined}
-                      className={cn(
-                        'relative py-2 text-sm transition-colors',
-                        isActive ? 'text-text-main' : 'text-text-muted hover:text-text-main',
-                      )}
-                    >
-                      {item.label}
-                      {isActive && (
-                        <motion.span
-                          layoutId="nav-active"
-                          transition={{ duration: 0.35, ease: EASE_OUT }}
-                          className="absolute inset-x-0 -bottom-0.5 h-px bg-primary"
-                        />
-                      )}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-            <a
-              href={resumePdf}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-9 items-center gap-1 rounded-md border border-white/15 px-3.5 text-sm text-text-main transition-colors hover:border-primary/50 hover:text-primary"
-            >
-              Resume <ArrowUpRight aria-hidden size={14} />
-            </a>
-          </div>
-
-          {/* Mobile toggle: two-line icon that morphs into an X */}
-          <button
-            type="button"
-            className="relative -mr-2 flex h-11 w-11 items-center justify-center md:hidden"
-            aria-label={isOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={isOpen}
-            aria-controls="mobile-menu"
-            onClick={() => setIsOpen((open) => !open)}
-          >
-            <span
-              aria-hidden
-              className={cn(
-                'absolute h-px w-5 bg-text-main transition-transform duration-300',
-                isOpen ? 'rotate-45' : '-translate-y-1',
-              )}
-            />
-            <span
-              aria-hidden
-              className={cn(
-                'absolute h-px w-5 bg-text-main transition-transform duration-300',
-                isOpen ? '-rotate-45' : 'translate-y-1',
-              )}
-            />
-          </button>
+        <div className="hidden items-center gap-7 lg:flex">
+          <ul className="flex items-center gap-7">
+            {nav.items.map((item) => (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  className="text-base font-medium text-ink transition-colors duration-200 hover:text-saffron"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          {resume}
         </div>
+
+        <button
+          type="button"
+          className="flex size-11 items-center justify-center rounded-full border-[1.5px] border-line-strong text-ink lg:hidden"
+          aria-label={isOpen ? nav.menuClose : nav.menuOpen}
+          aria-expanded={isOpen}
+          aria-controls="mobile-menu"
+          onClick={() => setIsOpen((open) => !open)}
+        >
+          <span aria-hidden className="relative block h-3 w-4">
+            <span
+              className={cn(
+                'absolute left-0 h-0.5 w-4 rounded-pill bg-ink transition-transform duration-300',
+                isOpen ? 'top-[5px] rotate-45' : 'top-0',
+              )}
+            />
+            <span
+              className={cn(
+                'absolute top-[5px] left-0 h-0.5 w-4 rounded-pill bg-ink transition-opacity duration-200',
+                isOpen && 'opacity-0',
+              )}
+            />
+            <span
+              className={cn(
+                'absolute left-0 h-0.5 rounded-pill bg-ink transition-transform duration-300',
+                isOpen ? 'top-[5px] w-4 -rotate-45' : 'top-[10px] w-3',
+              )}
+            />
+          </span>
+        </button>
       </nav>
 
-      {/* Mobile menu panel */}
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            <motion.div
-              aria-hidden
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setIsOpen(false)}
-              className="fixed inset-0 z-40 bg-background/70 backdrop-blur-sm md:hidden"
-            />
-            <motion.div
-              id="mobile-menu"
-              initial={{ opacity: 0, y: -12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.25, ease: EASE_OUT }}
-              className="fixed inset-x-0 top-[3.75rem] z-40 border-b border-white/10 bg-background px-5 pb-6 pt-2 sm:px-8 md:hidden"
-            >
-              <ul>
-                {NAV_ITEMS.map((item, i) => (
-                  <motion.li
-                    key={item.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, delay: 0.04 + i * 0.035, ease: EASE_OUT }}
-                    className="border-b border-white/[0.06]"
-                  >
-                    <a
-                      href={`#${item.id}`}
-                      onClick={() => setIsOpen(false)}
-                      aria-current={active === item.id ? 'true' : undefined}
-                      className="flex min-h-14 items-baseline gap-4 py-3"
-                    >
-                      <span className="font-mono text-xs text-text-muted">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <span
-                        className={cn(
-                          'text-2xl font-light tracking-tight',
-                          active === item.id ? 'text-primary' : 'text-text-main',
-                        )}
-                      >
-                        {item.label}
-                      </span>
-                    </a>
-                  </motion.li>
-                ))}
-              </ul>
-              <div className="mt-5 flex items-center justify-between">
+      {isOpen && (
+        <div
+          id="mobile-menu"
+          className="border-t border-line px-[var(--gutter)] pt-2 pb-6 lg:hidden"
+        >
+          <ul>
+            {nav.items.map((item) => (
+              <li key={item.href} className="border-b border-line">
                 <a
-                  href={resumePdf}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex h-11 items-center gap-1.5 rounded-md border border-white/15 px-4 text-sm"
+                  href={item.href}
+                  onClick={() => setIsOpen(false)}
+                  className="flex min-h-14 items-center font-display text-2xl font-semibold text-ink"
                 >
-                  Resume <ArrowUpRight aria-hidden size={14} />
+                  {item.label}
                 </a>
-                <ul className="flex">
-                  {SOCIAL_LINKS.map(({ icon: Icon, href, label }) => (
-                    <li key={label}>
-                      <a
-                        href={href}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={label}
-                        className="flex h-11 w-11 items-center justify-center text-text-muted hover:text-primary"
-                      >
-                        <Icon size={18} />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-5">{resume}</div>
+        </div>
+      )}
+    </header>
   );
 };
