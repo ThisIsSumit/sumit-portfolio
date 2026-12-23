@@ -23,7 +23,7 @@
   --color-ink: #f4efe6; /* headlines, primary text (cream) */
   --color-ink-soft: #c9d0e2; /* body copy */
   --color-ink-muted: #a9b3cc; /* labels, secondary text */
-  --color-ink-faint: #757575; /* terminal placeholder */
+  --color-ink-faint: #7e7e7e; /* terminal placeholder (design #757575, lightened to 4.7:1 on sky-deep) */
   --color-ink-on-accent: #0e1428; /* text on saffron */
 
   /* ---------------------------------------------------------------- Colour: accents */
@@ -52,7 +52,11 @@
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Fluid sizes: mobile value (390px) → desktop value (1440px). */
-  --text-hero: clamp(3.25rem, 1.4rem + 7.6vw, 6.5rem); /* 52 → 104 (opsz 96 display cut) */
+  --text-hero: clamp(
+    3.5rem,
+    1.4rem + 7.6vw,
+    6.5rem
+  ); /* 56 (mobile design) → 104 (opsz 96 display cut) */
   --text-hero--line-height: 0.918; /* 95.5px baseline-to-baseline at 104px */
   --text-hero--letter-spacing: -0.038em;
   --text-title: clamp(2.5rem, 1.75rem + 3vw, 3.75rem); /* 40 → 60: section titles */

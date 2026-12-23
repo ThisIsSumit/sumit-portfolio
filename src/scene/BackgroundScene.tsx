@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { a11y } from '../content';
+import { whenElement } from '../lib/whenElement';
 import { canRender3D } from './capabilities';
 import { routeState, setSceneMode, useSceneMode } from './sceneStore';
 
@@ -20,8 +21,6 @@ export function BackgroundScene() {
   }, [allowed]);
 
   useEffect(() => {
-    const hero = document.getElementById('hero');
-    const work = document.getElementById('work');
     const seen = new Map<Element, boolean>();
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((e) => seen.set(e.target, e.isIntersecting));
@@ -29,8 +28,13 @@ export function BackgroundScene() {
       routeState.visible = v;
       setVisible(v);
     });
-    [hero, work].forEach((el) => el && observer.observe(el));
-    return () => observer.disconnect();
+    const hero = document.getElementById('hero');
+    if (hero) observer.observe(hero);
+    const cancel = whenElement('work', (work) => observer.observe(work));
+    return () => {
+      cancel();
+      observer.disconnect();
+    };
   }, []);
 
   if (!allowed || mode === 'fallback') return null;

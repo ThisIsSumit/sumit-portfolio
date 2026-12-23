@@ -163,7 +163,7 @@ function FeaturedCarousel({ onOpen }: { onOpen: (p: Project) => void }) {
               onClick={() => goTo(i)}
               aria-label={`Show ${p.title}`}
               aria-current={i === active ? 'true' : undefined}
-              className="flex h-11 w-8 items-center justify-center"
+              className="flex size-11 items-center justify-center"
             >
               <span
                 className={cn(

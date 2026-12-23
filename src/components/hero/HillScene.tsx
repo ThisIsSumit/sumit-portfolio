@@ -188,7 +188,7 @@ export const HillScene = memo(function HillScene({ className }: { className?: st
         />
       </g>
 
-      {/* TODO(phase 8): the mobile design has no stop pins; hidden below lg until the mobile pass. */}
+      {/* Stop pins only on large screens: smaller screens show the vertical route instead. */}
       <g className="max-lg:hidden">
         {routeProjects.map((p, i) => (
           <Pin key={p.slug} x={STOP_X[i]} stop={p.stop} title={p.title} index={i} />

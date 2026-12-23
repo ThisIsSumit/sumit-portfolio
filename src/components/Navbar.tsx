@@ -59,15 +59,17 @@ export const Navbar = () => {
         aria-label="Primary"
         className="mx-auto flex h-[84px] max-w-[1440px] items-center justify-between px-[var(--gutter)] lg:h-[100px]"
       >
-        <a href="#hero" aria-label={nav.logoLabel} className="flex items-center gap-3">
+        <a href="#hero" className="flex min-h-11 min-w-11 items-center gap-3">
           <span
             aria-hidden
             className="flex size-[var(--size-mark)] items-center justify-center rounded-md bg-saffron font-body text-[17px] font-extrabold text-ink-on-accent"
           >
             {site.initials}
           </span>
-          <span aria-hidden className="hidden text-[17px] font-semibold text-ink sm:block">
+          {/* The name is the link's accessible name, so it stays readable when hidden on phones. */}
+          <span className="sr-only text-[17px] font-semibold text-ink sm:not-sr-only">
             {site.name}
+            <span className="sr-only">{nav.logoHint}</span>
           </span>
         </a>
 
@@ -77,7 +79,7 @@ export const Navbar = () => {
               <li key={item.href}>
                 <a
                   href={item.href}
-                  className="text-base font-medium text-ink transition-colors duration-200 hover:text-saffron"
+                  className="inline-flex h-11 min-w-11 items-center justify-center text-base font-medium text-ink transition-colors duration-200 hover:text-saffron"
                 >
                   {item.label}
                 </a>

@@ -30,6 +30,9 @@ export function canRender3D(): boolean {
   const override = sceneOverride();
   if (override) return override === '3d';
 
+  // Phones and tablets get the static SVG scene (the scroll-driven route is a large-screen layout).
+  if (window.innerWidth < 1024) return false;
+
   const nav = navigator as NavigatorHints;
   if (nav.connection?.saveData) return false;
   if (['slow-2g', '2g', '3g'].includes(nav.connection?.effectiveType ?? '')) return false;

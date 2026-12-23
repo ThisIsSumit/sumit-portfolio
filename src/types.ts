@@ -26,27 +26,6 @@ export interface Project {
   links: Link[];
 }
 
-export interface Experience {
-  id: number;
-  company: string;
-  role: string;
-  period: string;
-  technologies: string[];
-  highlights: Highlight[];
-  points: string[];
-}
-
-export interface TechCategory {
-  title: string;
-  skills: string[];
-}
-
-export interface SocialLink {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-}
-
 export interface Education {
   institution: string;
   degree: string;

@@ -2,6 +2,10 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
+// A NODE_ENV=development left in the shell (or the user environment) would make `vite build`
+// bundle React's development build: twice the size and much slower. Builds are always production.
+if (process.argv.includes('build')) process.env.NODE_ENV = 'production';
+
 /**
  * GitHub Pages serves the site from /<repo-name>/.
  * VITE_BASE_PATH overrides this (e.g. "/" for a custom domain).
@@ -27,9 +31,14 @@ export default defineConfig({
     rollupOptions: {
       output: {
         // Separate long-lived vendor chunks so redeploys only bust the small app chunk.
-        manualChunks: {
-          react: ['react', 'react-dom', 'react-dom/client'],
-          motion: ['motion/react'],
+        // React (with jsx-runtime and scheduler) stays out of the motion chunk, so the first
+        // paint loads React alone; motion comes with the sections below the hero.
+        manualChunks(id) {
+          // Top-level packages only: R3F keeps its own scheduler, which belongs with the 3D chunk.
+          const parts = id.split(/node_modules[\\/]/);
+          if (parts.length !== 2) return;
+          if (/^(react|react-dom|scheduler)[\\/]/.test(parts[1])) return 'react';
+          if (/^(motion|framer-motion|motion-dom|motion-utils)[\\/]/.test(parts[1])) return 'motion';
         },
       },
     },

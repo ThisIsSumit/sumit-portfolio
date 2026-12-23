@@ -86,7 +86,7 @@ export function SkillsSection() {
                   aria-controls={listId}
                   onClick={() => setActiveId(c.id)}
                   className={cn(
-                    'h-10 rounded-pill border px-[13px] text-base leading-none font-semibold transition-colors duration-200',
+                    'touch-hit h-10 rounded-pill border px-[13px] text-base leading-none font-semibold transition-colors duration-200',
                     pressed
                       ? 'border-saffron bg-saffron text-ink-on-accent'
                       : 'border-line-strong text-ink hover:border-saffron/70 hover:text-saffron-soft',

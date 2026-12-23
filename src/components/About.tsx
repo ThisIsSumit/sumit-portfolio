@@ -1,20 +1,24 @@
 import { motion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
-import resumePdf from '../assets/resume.pdf';
 import c1Image from '../assets/c1.webp';
 import c2Image from '../assets/c2.webp';
 import c3Image from '../assets/c3.webp';
 import c4Image from '../assets/c4.webp';
+import c1Small from '../assets/c1-600.webp';
+import c2Small from '../assets/c2-600.webp';
+import c3Small from '../assets/c3-600.webp';
+import c4Small from '../assets/c4-600.webp';
 import { ABOUT_STATS } from '../constants';
+import { site } from '../content';
 import { reveal } from '../lib/motion';
 import { CountUp } from './ui/CountUp';
 import { Section } from './ui/Section';
 
 const GALLERY = [
-  { src: c1Image, alt: 'Group selfie with friends at a tech event' },
-  { src: c2Image, alt: 'Robotics team photo with robots at a night event' },
-  { src: c3Image, alt: 'Robotics team group photo' },
-  { src: c4Image, alt: 'Team holding a winner’s cheque at a robotics exhibition' },
+  { src: c1Image, small: c1Small, alt: 'Group selfie with friends at a tech event' },
+  { src: c2Image, small: c2Small, alt: 'Robotics team photo with robots at a night event' },
+  { src: c3Image, small: c3Small, alt: 'Robotics team group photo' },
+  { src: c4Image, small: c4Small, alt: 'Team holding a winner’s cheque at a robotics exhibition' },
 ];
 
 export const About = () => {
@@ -55,7 +59,7 @@ export const About = () => {
               “If you fail to find yourself, create yourself!”
             </blockquote>
             <a
-              href={resumePdf}
+              href={site.resumeUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex h-11 items-center gap-1 text-sm text-text-main underline decoration-white/25 underline-offset-4 transition-colors hover:decoration-primary"
@@ -100,6 +104,8 @@ export const About = () => {
           >
             <img
               src={img.src}
+              srcSet={`${img.small} 600w, ${img.src} 800w`}
+              sizes="(min-width: 768px) 25vw, (min-width: 640px) 45vw, 72vw"
               alt={img.alt}
               width={800}
               height={600}

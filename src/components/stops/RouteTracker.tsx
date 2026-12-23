@@ -19,7 +19,7 @@ export function RouteTracker({ current }: { current: number }) {
               <a
                 href={`#stop-${p.slug}`}
                 aria-current={active ? 'step' : undefined}
-                className="group flex h-6 items-center text-[15px] leading-none"
+                className="group touch-hit flex h-6 items-center text-[15px] leading-none"
               >
                 <span aria-hidden className="relative flex w-2.5 justify-center">
                   {active && (

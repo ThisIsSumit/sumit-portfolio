@@ -130,7 +130,8 @@ export const socials: ContentLink[] = [
 /* ================================================================== Nav (Phase 2 prompt) */
 
 export const nav = {
-  logoLabel: 'Sumit Kumar, back to top',
+  /** Read after the name on the logo link (screen readers only). */
+  logoHint: ', back to top',
   items: [
     { label: 'Work', href: '#work' },
     { label: 'Experience', href: '#experience' },
@@ -689,25 +690,6 @@ export const terminal = {
   notFound: (cmd: string) => `command not found: ${cmd}. try help`, // Phase 7 prompt
   /** Delay before the mailto: link opens after "hire sumit" (Phase 7 prompt). */
   hireDelayMs: 1000,
-};
-
-/* Contact form (existing). */
-export const contactForm = {
-  heading: 'Send a message',
-  fields: {
-    name: { label: 'Name', placeholder: 'Your name' },
-    email: { label: 'Email', placeholder: 'you@example.com' },
-    message: { label: 'Message', placeholder: 'What are you working on?' },
-  },
-  submit: 'Send message',
-  sending: 'Sending…',
-  retry: 'Try again',
-  success: "Message sent — I'll get back to you soon.",
-  error: 'Something went wrong. Please try again.',
-  notConfigured: (email: string) =>
-    email
-      ? `The form isn't configured yet — please email me at ${email}.`
-      : "The form isn't configured yet.",
 };
 
 /* ================================================================== Footer */

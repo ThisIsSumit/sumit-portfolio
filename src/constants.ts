@@ -1,13 +1,5 @@
-import { ExternalLink, Github, Instagram, Linkedin, PlayCircle, Twitter } from 'lucide-react';
-import type {
-  Certification,
-  Education,
-  Experience,
-  Project,
-  SocialLink,
-  Stat,
-  TechCategory,
-} from './types';
+import { ExternalLink, Github, PlayCircle } from 'lucide-react';
+import type { Certification, Education, Project, Stat } from './types';
 
 import docusense from './assets/projects/Docusense.webp';
 import giftgraph from './assets/projects/giftgraph.webp';
@@ -19,19 +11,6 @@ import linguachat from './assets/projects/Linguachat.webp';
 export const GITHUB_URL = 'https://github.com/ThisIsSumit';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/sumitthisside';
 export const CERTIFICATIONS_URL = `${LINKEDIN_URL}/details/certifications/`;
-
-export const SOCIAL_LINKS: SocialLink[] = [
-  { label: 'LinkedIn', href: LINKEDIN_URL, icon: Linkedin },
-  { label: 'GitHub', href: GITHUB_URL, icon: Github },
-  { label: 'Instagram', href: 'https://www.instagram.com/s.u.m.i.t_this_side', icon: Instagram },
-  { label: 'X (Twitter)', href: 'https://x.com/SumitKumar70774', icon: Twitter },
-];
-
-export const HERO_STATS: Stat[] = [
-  { value: 3, label: 'Engineering internships' },
-  { value: 1500, suffix: '+', label: 'GitHub contributions in 2025' },
-  { value: 6, label: 'Projects built end-to-end' },
-];
 
 export const ABOUT_STATS: Stat[] = [
   { value: 10, suffix: 'K+', label: 'Products managed in admin dashboards' },
@@ -177,97 +156,6 @@ export const PROJECTS: Project[] = [
       },
     ],
   },
-];
-
-export const EXPERIENCES: Experience[] = [
-  {
-    id: 1,
-    company: 'Grocery on Wheels',
-    role: 'Flutter Developer Intern',
-    period: 'Oct 2025 – Mar 2026',
-    technologies: ['Flutter', 'Dart', 'REST APIs', 'State Management', 'Caching'],
-    highlights: [
-      { value: '~40%', label: 'faster app' },
-      { value: '200+', label: 'support chats / day' },
-      { value: '20+', label: 'features shipped' },
-    ],
-    points: [
-      'Developed 20+ cross-platform features using Flutter with a scalable and reusable architecture.',
-      'Implemented real-time in-app customer support chat handling 200+ user interactions daily.',
-      'Improved app performance by ~40% using data prefetching, lazy loading, and caching strategies.',
-      'Migrated the inventory management module (~10k+ products) from React to Flutter.',
-      'Reduced unnecessary widget rebuilds and optimized memory usage, improving UI responsiveness by ~30%.',
-      'Managed App Store deployment and release cycles for production updates.',
-    ],
-  },
-  {
-    id: 2,
-    company: 'SCM Software Lab',
-    role: 'Software Engineer Intern',
-    period: 'May 2025 – Aug 2025',
-    technologies: ['Flutter', 'Java', 'Spring Boot', 'PostgreSQL', 'Kafka'],
-    highlights: [
-      { value: '500+', label: 'daily orders' },
-      { value: '1K+', label: 'Kafka events / day' },
-      { value: '15+', label: 'REST APIs' },
-    ],
-    points: [
-      'Built the complete Flutter delivery partner app supporting order flow, delivery tracking, and wallet features for 500+ daily orders.',
-      'Developed 15+ REST APIs using Spring Boot and PostgreSQL to power real-time delivery and order operations.',
-      'Implemented an event-driven architecture using Kafka to process 1000+ asynchronous order and delivery events per day.',
-      'Optimized mobile performance and API response times, reducing delivery workflow delays by ~30%.',
-    ],
-  },
-  {
-    id: 3,
-    company: 'Pragament Tech Solutions',
-    role: 'SDE Intern',
-    period: 'Oct 2024 – Jan 2025',
-    technologies: ['Java', 'Spring Boot', 'Microservices', 'React'],
-    highlights: [
-      { value: 'Java', label: 'microservices' },
-      { value: 'React', label: 'integration' },
-    ],
-    points: [
-      'Contributed to enterprise-level software development using Java and Spring Boot.',
-      'Worked on microservices architecture and frontend integration with React.',
-      'Participated in collaborative problem-solving and code reviews.',
-    ],
-  },
-  {
-    id: 4,
-    company: 'Robotics Society, NIT Hamirpur',
-    role: 'Coordinator',
-    period: 'Jul 2023 – Jul 2025',
-    technologies: ['Leadership', 'Project Management', 'Robotics'],
-    highlights: [
-      { value: '2 yrs', label: 'leadership' },
-      { value: 'Events', label: '& workshops' },
-    ],
-    points: [
-      'Led a team of students in organizing robotics events and workshops.',
-      'Managed project timelines and resources for society initiatives.',
-      'Previously served as an Executive Member (Aug 2023 – Jul 2024).',
-    ],
-  },
-];
-
-export const TECH_STACK: TechCategory[] = [
-  { title: 'Languages', skills: ['Java', 'Dart', 'JavaScript', 'TypeScript', 'Python', 'Go'] },
-  {
-    title: 'Mobile & Frontend',
-    skills: ['Flutter', 'React', 'Next.js', 'State Management'],
-  },
-  {
-    title: 'Backend & Systems',
-    skills: ['Spring Boot', 'Node.js', 'Microservices', 'REST APIs', 'Kafka', 'WebSockets'],
-  },
-  {
-    title: 'Data & Infra',
-    skills: ['PostgreSQL', 'Redis', 'MongoDB', 'Firebase', 'BullMQ', 'Docker'],
-  },
-  { title: 'AI', skills: ['RAG', 'pgvector', 'LangGraph', 'Claude API', 'OpenRouter'] },
-  { title: 'Tools', skills: ['Git & GitHub', 'Notion', 'Slack'] },
 ];
 
 export const EDUCATION: Education[] = [

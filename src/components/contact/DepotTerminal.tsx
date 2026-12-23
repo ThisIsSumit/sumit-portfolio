@@ -191,7 +191,7 @@ export function DepotTerminal({ className }: { className?: string }) {
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="send"
-            className="min-w-0 flex-1 bg-transparent text-ink caret-saffron outline-none placeholder:text-ink-faint focus-visible:outline-none"
+            className="-my-2 h-11 min-w-0 flex-1 bg-transparent text-ink caret-saffron outline-none placeholder:text-ink-faint focus-visible:outline-none"
           />
         </form>
       </div>
@@ -206,7 +206,7 @@ export function DepotTerminal({ className }: { className?: string }) {
             key={c}
             type="button"
             onClick={() => onQuick(c)}
-            className="h-[33px] rounded-xs border border-line-strong px-3.5 font-mono text-sm text-ink transition-colors hover:border-saffron hover:text-saffron-soft"
+            className="touch-hit h-[33px] rounded-xs border border-line-strong px-3.5 font-mono text-sm text-ink transition-colors hover:border-saffron hover:text-saffron-soft"
           >
             {c}
           </button>

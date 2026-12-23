@@ -1,6 +1,7 @@
 import { experienceSection, experiences, type ExperienceEntry } from '../../content';
 import { cn } from '../../lib/utils';
 import { CountUp } from './CountUp';
+import { useNearViewport } from '../../lib/useNearViewport';
 import { TownScene } from './TownScene';
 
 /**
@@ -52,13 +53,18 @@ function TownCard({ entry, className }: { entry: ExperienceEntry; className?: st
  * 1280px up; below that the cards sit in a grid above the scene.
  */
 export function ExperienceTowns() {
+  // The town scene is ~800 SVG nodes: mount it only when the section is close.
+  const [ref, near] = useNearViewport<HTMLElement>();
   return (
     <section
+      ref={ref}
       id="experience"
       aria-labelledby="experience-title"
       className="relative overflow-hidden pt-24 pb-[380px] xl:h-[900px] xl:p-0"
     >
-      <TownScene className="pointer-events-none absolute bottom-0 left-[calc(50%-1480px)] max-w-none select-none xl:top-0" />
+      {near && (
+        <TownScene className="pointer-events-none absolute bottom-0 left-[calc(50%-1480px)] max-w-none select-none xl:top-0" />
+      )}
 
       <div className="relative h-full px-[var(--gutter)] xl:px-0">
         <header className="xl:absolute xl:top-[55px] xl:left-[max(var(--gutter),calc(50%-656px))]">

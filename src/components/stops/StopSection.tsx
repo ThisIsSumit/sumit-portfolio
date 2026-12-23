@@ -46,7 +46,7 @@ function StopCard({ project }: { project: RouteProject }) {
       initial="hidden"
       whileInView="shown"
       viewport={{ once: true, amount: 0.25 }}
-      className="relative w-full rounded-2xl border border-line bg-surface/95 px-7 pt-[29px] pb-[30px] shadow-[0_30px_80px_-40px_rgb(0_0_0/0.6)] backdrop-blur-sm lg:w-[557px]"
+      className="relative w-full rounded-2xl border border-line bg-surface/95 px-5 pt-[29px] sm:px-7 pb-[30px] shadow-[0_30px_80px_-40px_rgb(0_0_0/0.6)] backdrop-blur-sm lg:w-[557px]"
     >
       <motion.div variants={item} className="flex items-start justify-between gap-4">
         <p className="pt-[3px] font-mono text-eyebrow leading-5 tracking-normal text-saffron uppercase">
@@ -63,7 +63,7 @@ function StopCard({ project }: { project: RouteProject }) {
       <motion.h3
         id={titleId}
         variants={item}
-        className="mt-[18px] font-display text-[56px] leading-[1.05] font-extrabold tracking-[-0.035em] text-ink"
+        className="mt-[18px] font-display text-[clamp(2.5rem,1.6rem+3.6vw,3.5rem)] leading-[1.05] font-extrabold tracking-[-0.035em] text-ink"
       >
         {project.title}
       </motion.h3>
@@ -169,6 +169,8 @@ function StopNav({ index }: { index: number }) {
  * One project stop. On large screens the section is 175svh tall and its content is
  * pinned: the bus drives in while the section scrolls up, then holds while it is pinned
  * (see src/scene/useRouteScroll.ts, which reads [data-route-stop]).
+ * Below lg there is no 3D scene: the stops hang off a simple vertical route instead
+ * (the road line is drawn by ProjectStops; each stop adds its numbered pin).
  */
 export function StopSection({ project, index }: { project: RouteProject; index: number }) {
   return (
@@ -176,11 +178,18 @@ export function StopSection({ project, index }: { project: RouteProject; index: 
       id={`stop-${project.slug}`}
       data-route-stop
       aria-labelledby={`stop-${project.slug}-title`}
-      className="relative scroll-mt-0 py-16 lg:h-[175svh] lg:py-0"
+      className="relative scroll-mt-0 py-8 lg:h-[175svh] lg:py-0"
     >
       <div className="lg:sticky lg:top-0 lg:h-svh">
-        <div className="relative mx-auto flex h-full max-w-[1440px] flex-col gap-8 px-[var(--gutter)] lg:block">
-          <div className="lg:absolute lg:top-16 lg:left-[var(--gutter)]">
+        <div className="relative mx-auto flex h-full max-w-[1440px] flex-col gap-6 px-[var(--gutter)] max-lg:pl-[calc(var(--gutter)+52px)] lg:block">
+          {/* Vertical-route pin (below lg). */}
+          <span
+            aria-hidden="true"
+            className="absolute top-7 left-[var(--gutter)] grid size-[34px] place-items-center rounded-lg border-2 border-saffron bg-sky font-mono text-[15px] text-saffron lg:hidden"
+          >
+            {project.stop}
+          </span>
+          <div className="max-lg:hidden lg:absolute lg:top-16 lg:left-[var(--gutter)]">
             <RouteTracker current={index} />
           </div>
           <div className="lg:absolute lg:top-[49px] lg:right-[var(--gutter)]">

@@ -19,8 +19,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      VITE_FORMSPREE_ENDPOINT: ${{ secrets.VITE_FORMSPREE_ENDPOINT }}
-      VITE_FORMSPREE_URL: ${{ secrets.VITE_FORMSPREE_URL }}
       VITE_EMAIL_ADDRESS: ${{ secrets.VITE_EMAIL_ADDRESS }}
       VITE_BASE_PATH: ${{ secrets.VITE_BASE_PATH }}
     steps:
@@ -41,11 +39,6 @@ jobs:
         run: |
           if [ -z "${VITE_EMAIL_ADDRESS}" ]; then
             echo "Missing required secret: VITE_EMAIL_ADDRESS"
-            exit 1
-          fi
-
-          if [ -z "${VITE_FORMSPREE_ENDPOINT}" ] && [ -z "${VITE_FORMSPREE_URL}" ]; then
-            echo "Missing form endpoint. Set either VITE_FORMSPREE_ENDPOINT or VITE_FORMSPREE_URL"
             exit 1
           fi
 

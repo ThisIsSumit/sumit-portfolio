@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { contactSection, footer, site } from '../../content';
 import { cn } from '../../lib/utils';
+import { useNearViewport } from '../../lib/useNearViewport';
 import { DepotScene } from './DepotScene';
 import { DepotTerminal } from './DepotTerminal';
 
@@ -38,13 +39,18 @@ function contactLinks(): ContactLink[] {
  */
 export function DepotContact() {
   const { headline } = contactSection;
+  // The depot scene is ~800 SVG nodes: mount it only when the section is close.
+  const [ref, near] = useNearViewport<HTMLElement>();
   return (
     <section
+      ref={ref}
       id="contact"
       aria-labelledby="contact-title"
       className="relative overflow-hidden pt-24 pb-[340px] xl:h-[920px] xl:pt-16 xl:pb-0"
     >
-      <DepotScene className="pointer-events-none absolute bottom-0 left-[calc(100%-2080px)] max-w-none select-none xl:top-0 xl:bottom-auto xl:left-[calc(50%-1480px)]" />
+      {near && (
+        <DepotScene className="pointer-events-none absolute bottom-0 left-[calc(100%-2080px)] max-w-none select-none xl:top-0 xl:bottom-auto xl:left-[calc(50%-1480px)]" />
+      )}
 
       <div className="relative mx-auto flex max-w-[761px] flex-col items-center px-[var(--gutter)] text-center xl:px-0">
         <p className="font-mono text-mono leading-5 text-mint">{contactSection.label}</p>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://thisissumit.github.io/sumit-portfolio/sitemap.xml

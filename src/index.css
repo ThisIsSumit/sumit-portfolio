@@ -52,8 +52,9 @@
     scroll-margin-top: 4rem;
   }
 
+  /* Visible focus ring in saffron everywhere (Phase 8). */
   :focus-visible {
-    @apply rounded-sm outline-2 outline-offset-4 outline-primary;
+    @apply rounded-sm outline-2 outline-offset-4 outline-saffron;
   }
 
   ::selection {
@@ -79,6 +80,23 @@
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Touch target: grows the clickable area to at least 44×44px around elements the design
+ * draws smaller (40px pills, 33px terminal chips, route links), without changing their look.
+ */
+@utility touch-hit {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
   }
 }
 
