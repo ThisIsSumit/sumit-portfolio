@@ -25,6 +25,24 @@ function resolveBase(): string {
   return process.env.GITHUB_ACTIONS === 'true' && repoName ? `/${repoName}/` : '/';
 }
 
+function emailPlaceholder(): Plugin {
+  const email = (process.env.VITE_EMAIL_ADDRESS ?? '')
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  return {
+    name: 'email-placeholder',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) => html.replace(/%VITE_EMAIL_ADDRESS%/g, email),
+    },
+  };
+}
+
 /**
  * GitHub Pages answers /hire with a redirect to /hire/. The dev and preview servers don't: they
  * serve the portfolio's index.html for /hire instead. Redirect it the same way there.
@@ -48,7 +66,7 @@ function hireTrailingSlash(): Plugin {
 
 export default defineConfig({
   base: resolveBase(),
-  plugins: [react(), tailwindcss(), hireTrailingSlash()],
+  plugins: [emailPlaceholder(), react(), tailwindcss(), hireTrailingSlash()],
   build: {
     rollupOptions: {
       // Two pages: the portfolio, and /hire (its own lightweight bundle, see src/hire/main.tsx).
