@@ -13,6 +13,7 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"*.{ts,html,json,md}\""
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "clsx": "^2.1.1",
     "gsap": "^3.15.1",
@@ -22,7 +23,8 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwind-merge": "^3.5.0",
-    "three": "^0.188.0"
+    "three": "^0.188.0",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

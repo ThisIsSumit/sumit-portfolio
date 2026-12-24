@@ -29,15 +29,18 @@ export function useSceneMode(): SceneMode {
 }
 
 /**
- * Per-frame route state, written by the scroll driver and read inside the render loop.
- * Plain mutable object on purpose: no React re-render per scroll event.
+ * Per-frame scene state, written by the scroll driver and read inside the render loop.
+ * Plain mutable object on purpose: no React re-render per scroll event. Route progress
+ * itself lives in the Zustand store (src/scroll/routeStore.ts).
  */
 export const routeState = {
-  /** 0 → 1 while scrolling through #work. */
-  progress: 0,
+  /** 0 → 1 while the end of #route scrolls up the screen: the bus drives on past the last stop. */
+  exit: 0,
   /** performance.now() of the last scroll update. */
   lastScrollAt: 0,
-  /** Hero or #work is on screen. */
+  /** #route (hero + project stops) is on screen. */
   visible: true,
   reducedMotion: false,
+  /** A snap or stop-button glide is moving the page (the navbar ignores it). */
+  autoScroll: false,
 };

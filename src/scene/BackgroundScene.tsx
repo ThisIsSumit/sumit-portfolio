@@ -1,13 +1,13 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { a11y } from '../content';
-import { whenElement } from '../lib/whenElement';
 import { canRender3D } from './capabilities';
 import { routeState, setSceneMode, useSceneMode } from './sceneStore';
 
 const HillCanvas = lazy(() => import('./HillCanvas'));
 
 /**
- * Fixed 3D layer behind the page, shown while the hero or #work is on screen.
+ * The one shared canvas, fixed behind the page, shown while #route (hero + project stops) is
+ * on screen; the hero and project HTML sit on top of it.
  * The hero keeps its SVG scene until the canvas has rendered (and permanently on
  * devices that get the fallback).
  */
@@ -21,20 +21,14 @@ export function BackgroundScene() {
   }, [allowed]);
 
   useEffect(() => {
-    const seen = new Map<Element, boolean>();
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((e) => seen.set(e.target, e.isIntersecting));
-      const v = [...seen.values()].some(Boolean);
-      routeState.visible = v;
-      setVisible(v);
+    const route = document.getElementById('route');
+    if (!route) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      routeState.visible = entry.isIntersecting;
+      setVisible(entry.isIntersecting);
     });
-    const hero = document.getElementById('hero');
-    if (hero) observer.observe(hero);
-    const cancel = whenElement('work', (work) => observer.observe(work));
-    return () => {
-      cancel();
-      observer.disconnect();
-    };
+    observer.observe(route);
+    return () => observer.disconnect();
   }, []);
 
   if (!allowed || mode === 'fallback') return null;
@@ -43,12 +37,15 @@ export function BackgroundScene() {
     <div
       role="img"
       aria-label={a11y.sceneLabel}
-      className="pointer-events-none fixed inset-0 -z-10 transition-opacity duration-500"
+      className="pointer-events-none fixed inset-0 z-0 transition-opacity duration-500"
       style={{ opacity: visible && mode === '3d' ? 1 : 0 }}
     >
-      <Suspense fallback={null}>
-        <HillCanvas />
-      </Suspense>
+      {/* --route-fade: set by the scroll driver as the bus leaves the last stop (1 = shown). */}
+      <div className="size-full" style={{ opacity: 'var(--route-fade, 1)' }}>
+        <Suspense fallback={null}>
+          <HillCanvas />
+        </Suspense>
+      </div>
     </div>
   );
 }

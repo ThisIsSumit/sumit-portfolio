@@ -60,7 +60,8 @@ export function ExperienceTowns() {
       ref={ref}
       id="experience"
       aria-labelledby="experience-title"
-      className="relative overflow-hidden pt-24 pb-[380px] xl:h-[900px] xl:p-0"
+      // Solid sky: the section slides over the fixed 3D route as the bus drives off the last stop.
+      className="relative overflow-hidden bg-sky pt-24 pb-[380px] xl:h-[900px] xl:p-0"
     >
       {near && (
         <TownScene className="pointer-events-none absolute bottom-0 left-[calc(50%-1480px)] max-w-none select-none xl:top-0" />

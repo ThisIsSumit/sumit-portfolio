@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { nav, site } from '../content';
 import { cn } from '../lib/utils';
+import { routeState } from '../scene/sceneStore';
 
 /** Top navigation: SK mark + name, section links and the saffron-outlined résumé pill. */
 export const Navbar = () => {
@@ -9,13 +10,17 @@ export const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   // Hides while scrolling down past the hero (the stop screens have no nav in the
-  // design) and comes back on any scroll up.
+  // design) and comes back on any scroll up by the visitor (not on a snap to a stop).
   useEffect(() => {
     let lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
       setIsScrolled(y > 24);
       if (Math.abs(y - lastY) < 6) return;
+      if (y < lastY && routeState.autoScroll) {
+        lastY = y;
+        return;
+      }
       setIsHidden(y > lastY && y > window.innerHeight * 0.6);
       lastY = y;
     };

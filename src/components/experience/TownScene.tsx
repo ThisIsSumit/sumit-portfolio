@@ -1,16 +1,20 @@
-import { memo } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { experienceSection } from '../../content';
+import { prefersReducedMotion } from '../../scene/capabilities';
 import { buildFacets } from '../../scene/route';
 import {
   EXTENT,
   NEXT_SIGN,
   TOWNS,
+  TOWN_BUS,
   TOWN_LAYERS,
   TOWN_ROAD_PATH,
   buildTownStars,
+  townRoadAngle,
   townRoadY,
   type House,
 } from '../../scene/towns';
+import { SvgBus } from '../SvgBus';
 
 /* Seeded, built once. */
 const STARS = buildTownStars();
@@ -42,13 +46,75 @@ function HouseShape({ house }: { house: House }) {
   );
 }
 
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+
+/** Road height in the frame where the bus runs (the road is nearly level). */
+const ROAD_Y = townRoadY(640);
+
+/**
+ * Scroll drives the bus along the road: it enters at the left edge of the screen as the
+ * road comes into view and reaches the NEXT sign (or the right edge, on screens too narrow
+ * to show it) once the road is 40% of the way up the screen. Under reduced motion it is
+ * parked there.
+ */
+function useBusDrive() {
+  const svg = useRef<SVGSVGElement>(null);
+  const bus = useRef<SVGGElement>(null);
+
+  useEffect(() => {
+    const s = svg.current;
+    const b = bus.current;
+    if (!s || !b) return;
+    const place = (x: number) => {
+      const y = townRoadY(x) + TOWN_BUS.sink;
+      b.setAttribute(
+        'transform',
+        `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${townRoadAngle(x).toFixed(2)})`,
+      );
+    };
+    const reduced = prefersReducedMotion();
+
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const rect = s.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // The scene is drawn 1:1, so the screen's edges are these x positions in the frame.
+      const left = EXTENT.left - rect.left;
+      const right = left + document.documentElement.clientWidth;
+      const startX = left - 40;
+      // Narrow screens do not show the NEXT sign: stop before the right edge instead.
+      const stopX = Math.min(TOWN_BUS.stopX, right - 48);
+      const t = reduced ? 1 : clamp01((vh - (rect.top + ROAD_Y)) / (vh * 0.6));
+      place(startX + (stopX - startX) * easeInOut(t));
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    if (!reduced) window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, []);
+
+  return { svg, bus };
+}
+
 /**
  * Background for the Experience section: stars, low-poly ridges, the road, two towns
- * with dashed lines up to their cards, and the dashed NEXT sign. Decorative.
+ * with dashed lines up to their cards, the dashed NEXT sign, and the bus driving through
+ * on its way from the project stops to the depot. Decorative.
  */
 export const TownScene = memo(function TownScene({ className }: { className?: string }) {
+  const { svg, bus } = useBusDrive();
   return (
     <svg
+      ref={svg}
       aria-hidden
       className={className}
       width={WIDTH}
@@ -145,6 +211,12 @@ export const TownScene = memo(function TownScene({ className }: { className?: st
           {experienceSection.nextSign}
         </text>
       </g>
+
+      {/* Placed by useBusDrive; starts parked at the sign until the first update. */}
+      <SvgBus
+        ref={bus}
+        transform={`translate(${TOWN_BUS.stopX} ${townRoadY(TOWN_BUS.stopX) + TOWN_BUS.sink})`}
+      />
     </svg>
   );
 });

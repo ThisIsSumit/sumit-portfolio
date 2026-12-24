@@ -200,6 +200,24 @@ export const TOWNS = [
 /** The dashed "NEXT" sign on its post, just past the second town. */
 export const NEXT_SIGN = { x: 1208, y: 616, w: 82, h: 34 } as const;
 
+/* ---------------------------------------------------------------- Bus */
+
+/**
+ * The bus carries on from the project stops: it drives in from the left edge of the screen,
+ * past both towns, and stops just before the NEXT sign (its front 12px short of the post).
+ */
+export const TOWN_BUS = {
+  /** Rear-axle x where it stops (and where it is parked under reduced motion). */
+  stopX: NEXT_SIGN.x + NEXT_SIGN.w / 2 - 12 - 32,
+  /** Wheels sit this far below the road's centre line. */
+  sink: 2,
+} as const;
+
+/** Road direction at x, in degrees (SVG: positive = clockwise). */
+export function townRoadAngle(x: number) {
+  return (Math.atan2(townRoadY(x + 20) - townRoadY(x - 20), 40) * 180) / Math.PI;
+}
+
 /* ---------------------------------------------------------------- Stars */
 
 export function buildTownStars(count = 260, seed = 19): Star[] {

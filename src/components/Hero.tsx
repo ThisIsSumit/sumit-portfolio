@@ -1,26 +1,58 @@
-import { useSyncExternalStore, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { a11y, hero, site } from '../content';
+import { useDesignZoom } from '../lib/useDesignZoom';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { cn } from '../lib/utils';
+import { prefersReducedMotion } from '../scene/capabilities';
 import { useSceneMode } from '../scene/sceneStore';
+import { useRouteStore } from '../scroll/routeStore';
 import { HillScene } from './hero/HillScene';
 import { MobileHillScene, MobileStars } from './hero/MobileHillScene';
 
-/**
- * The hero text is laid out in the design's 1440×900 frame, while the scene behind it
- * scales with the viewport: with its height, or with its width on narrower screens (the 3D
- * camera widens its view to keep the route in frame). On screens smaller than the frame the
- * text is zoomed by the same factor, so it keeps its place above the road and the stop pins.
+/*
+ * The hero text is laid out in the design's 1440×900 frame, while the scene behind it scales
+ * with the viewport (the 3D camera widens its view to keep the route in frame). On screens
+ * smaller than the frame the text is zoomed by the same factor (useDesignZoom), so it keeps its
+ * place above the road and the stop pins.
  */
-const DESIGN = { width: 1440, height: 900 } as const;
-function heroZoom() {
-  const { innerWidth: w, innerHeight: h } = window;
-  if (w < 1024) return 1;
-  return Math.min(1, Math.max(0.7, Math.min(h / DESIGN.height, w / DESIGN.width)));
-}
-function subscribeResize(onChange: () => void) {
-  window.addEventListener('resize', onChange);
-  return () => window.removeEventListener('resize', onChange);
+
+/** Share of the route's scroll over which the hero hands over to the drive (src/scroll). */
+const HANDOFF = { text: 0.08, hint: 0.03, scene: 0.15 } as const;
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/**
+ * Large screens: the hero sits on the pinned #route stage. As the route progress leaves 0 the
+ * scroll hint fades first, then the text fades out and rises 40 px (opacity only under reduced
+ * motion); the 2D scenery (shown while 3D loads, or instead of it) fades with the drive.
+ */
+function useHeroHandOff(active: boolean) {
+  const text = useRef<HTMLDivElement>(null);
+  const hint = useRef<HTMLParagraphElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const [t, h, sc] = [text.current, hint.current, scene.current];
+    if (!active || !t || !h || !sc) return;
+    const reduced = prefersReducedMotion();
+    const apply = (p: number) => {
+      const k = clamp01(p / HANDOFF.text);
+      t.style.opacity = String(1 - k);
+      t.style.transform = reduced || k === 0 ? '' : `translateY(${-40 * k}px)`;
+      t.style.visibility = k >= 1 ? 'hidden' : '';
+      h.style.opacity = String(1 - clamp01(p / HANDOFF.hint));
+      sc.style.opacity = String(1 - clamp01(p / HANDOFF.scene));
+    };
+    apply(useRouteStore.getState().routeProgress);
+    const stop = useRouteStore.subscribe((s) => apply(s.routeProgress));
+    return () => {
+      stop();
+      for (const el of [t, h, sc]) {
+        el.style.removeProperty('opacity');
+        el.style.removeProperty('transform');
+        el.style.removeProperty('visibility');
+      }
+    };
+  }, [active]);
+  return [text, hint, scene] as const;
 }
 
 // min-h keeps the buttons at least 44px tall on screen after the hero zoom.
@@ -36,9 +68,10 @@ const SECONDARY_CTA =
 export const Hero = () => {
   // The SVG scene shows while the 3D canvas loads, and permanently on fallback devices.
   const show3d = useSceneMode() === '3d';
-  const zoom = useSyncExternalStore(subscribeResize, heroZoom, () => 1);
+  const zoom = useDesignZoom();
   // Render only the scene for this screen size (the desktop scene alone is ~600 SVG nodes).
   const phone = !useMediaQuery('(min-width: 768px)');
+  const [textRef, hintRef, sceneRef] = useHeroHandOff(useMediaQuery('(min-width: 64rem)'));
   return (
     <section
       id="hero"
@@ -48,15 +81,18 @@ export const Hero = () => {
       {phone ? (
         <MobileStars className="absolute inset-x-0 top-0 -z-10 h-[520px] w-full" />
       ) : (
-        <HillScene
-          className={cn(
-            'absolute inset-0 -z-10 h-full w-full transition-[opacity,visibility] duration-700',
-            show3d && 'invisible opacity-0',
-          )}
-        />
+        <div ref={sceneRef} className="absolute inset-0 -z-10">
+          <HillScene
+            className={cn(
+              'h-full w-full transition-[opacity,visibility] duration-700',
+              show3d && 'invisible opacity-0',
+            )}
+          />
+        </div>
       )}
 
       <div
+        ref={textRef}
         className="mx-auto w-full max-w-[1440px] px-[var(--gutter)] pt-28 md:pb-40 lg:pt-[171px]"
         style={zoom === 1 ? undefined : ({ zoom, '--hero-zoom': zoom } as CSSProperties)}
       >
@@ -125,7 +161,10 @@ export const Hero = () => {
         />
       )}
 
-      <p className="pointer-events-none absolute bottom-[31px] left-1/2 hidden h-12 -translate-x-1/2 items-center gap-3 rounded-pill border border-line bg-sky/80 px-4 font-mono text-[13px] whitespace-nowrap text-ink md:flex">
+      <p
+        ref={hintRef}
+        className="pointer-events-none absolute bottom-[31px] left-1/2 hidden h-12 -translate-x-1/2 items-center gap-3 rounded-pill border border-line bg-sky/80 px-4 font-mono text-[13px] whitespace-nowrap text-ink md:flex"
+      >
         <span aria-hidden className="relative h-[26px] w-4 rounded-pill border-[1.5px] border-ink">
           <span className="absolute top-[5px] left-1/2 h-[5px] w-0.5 -translate-x-1/2 rounded-pill bg-saffron" />
         </span>

@@ -149,6 +149,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 /** A flat strip along the road for each [u0, u1] range, facing up. */
 function ribbon(ranges: [number, number][], halfWidth: number, lift: number, step = 1 / 700) {
   const pos: number[] = [];
+  const along: number[] = []; // curve u of each vertex, for the driven-road glow (Road.tsx)
   const idx: number[] = [];
   const side = new THREE.Vector3();
   for (const [u0, u1] of ranges) {
@@ -161,6 +162,7 @@ function ribbon(ranges: [number, number][], halfWidth: number, lift: number, ste
       const w = halfWidth * roadScale(p);
       pos.push(p.x - side.x * w, p.y + lift, p.z - side.z * w);
       pos.push(p.x + side.x * w, p.y + lift, p.z + side.z * w);
+      along.push(u, u);
       if (i > 0) {
         const a = base + (i - 1) * 2;
         idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
@@ -176,7 +178,55 @@ function ribbon(ranges: [number, number][], halfWidth: number, lift: number, ste
       3,
     ),
   );
+  geo.setAttribute('aU', new THREE.Float32BufferAttribute(along, 1));
   geo.setIndex(idx);
+  return geo;
+}
+
+/**
+ * The road body: a THREE.TubeGeometry swept along roadCurve, with its cross-section made a wide,
+ * thin ellipse kept level with the ground (TubeGeometry's own frames twist with the curve), so
+ * it reads as a flat road from above. Width follows roadScale like the rest of the road.
+ * `lift` raises the tube's centre line; the top of the tube sits at lift + halfHeight.
+ */
+function roadTube(
+  halfWidth: number,
+  halfHeight: number,
+  lift: number,
+  segments = 700,
+  radial = 12,
+) {
+  const geo = new THREE.TubeGeometry(roadCurve, segments, 1, radial, false);
+  const pos = geo.getAttribute('position') as THREE.BufferAttribute;
+  const normal = geo.getAttribute('normal') as THREE.BufferAttribute;
+  const along = new Float32Array(pos.count); // curve u of each vertex, for the driven-road glow
+  const p = new THREE.Vector3();
+  const side = new THREE.Vector3();
+  const n = new THREE.Vector3();
+  // TubeGeometry lays vertices out ring by ring: (segments + 1) rings of (radial + 1) vertices.
+  for (let i = 0; i <= segments; i++) {
+    const u = i / segments;
+    roadCurve.getPointAt(u, p);
+    side.crossVectors(roadCurve.getTangentAt(u), UP).normalize();
+    const w = halfWidth * roadScale(p);
+    for (let j = 0; j <= radial; j++) {
+      const a = (j / radial) * Math.PI * 2;
+      const k = i * (radial + 1) + j;
+      const c = Math.cos(a);
+      const sn = Math.sin(a);
+      pos.setXYZ(k, p.x + side.x * w * c, p.y + lift + halfHeight * sn, p.z + side.z * w * c);
+      n.copy(side)
+        .multiplyScalar(c / w)
+        .addScaledVector(UP, sn / halfHeight)
+        .normalize();
+      normal.setXYZ(k, n.x, n.y, n.z);
+      along[k] = u;
+    }
+  }
+  pos.needsUpdate = true;
+  normal.needsUpdate = true;
+  geo.setAttribute('aU', new THREE.BufferAttribute(along, 1));
+  geo.computeBoundingSphere();
   return geo;
 }
 
@@ -198,10 +248,11 @@ function dashRanges(dash: number, gap: number) {
 
 export const ROAD_HALF_WIDTH = 0.36;
 
+/** Edge and surface are tubes along roadCurve (surface top at 0.03, where the bus wheels sit); the dashes are painted on. */
 export function buildRoad() {
   return {
-    edge: ribbon([[0, 1]], ROAD_HALF_WIDTH + 0.13, 0),
-    road: ribbon([[0, 1]], ROAD_HALF_WIDTH, 0.03),
+    edge: roadTube(ROAD_HALF_WIDTH + 0.13, 0.012, 0),
+    road: roadTube(ROAD_HALF_WIDTH, 0.018, 0.012),
     dash: ribbon(dashRanges(0.34, 0.42), 0.04, 0.06, 1 / 4000),
   };
 }
@@ -493,27 +544,6 @@ export function stopLabelTexture(stop: string, title: string) {
     ctx.font = '600 44px Manrope, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(title, pad + box + 24, LABEL.height / 2 + 2);
-  });
-}
-
-/** The big stop sign seen beside the bus at a stop: "STOP 0X" over the project title. */
-export const SIGN = { width: 600, height: 288 } as const;
-
-export function stopSignTexture(stop: string, title: string) {
-  return canvasTexture(SIGN.width, SIGN.height, (ctx) => {
-    roundRect(ctx, 9, 9, SIGN.width - 18, SIGN.height - 18, 40);
-    ctx.fillStyle = COLORS.saffron;
-    ctx.fill();
-    ctx.lineWidth = 18;
-    ctx.strokeStyle = COLORS.sky;
-    ctx.stroke();
-    ctx.fillStyle = COLORS.sky;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '600 76px "JetBrains Mono", monospace';
-    ctx.fillText(`STOP ${stop}`, SIGN.width / 2, 98);
-    ctx.font = '800 104px Manrope, sans-serif';
-    ctx.fillText(title, SIGN.width / 2, 196, SIGN.width - 70);
   });
 }
 
