@@ -38,6 +38,8 @@ export const routeState = {
   exit: 0,
   /** performance.now() of the last scroll update. */
   lastScrollAt: 0,
+  /** performance.now() of the last pointer move over the hero (camera parallax). */
+  lastPointerAt: 0,
   /** #route (hero + project stops) is on screen. */
   visible: true,
   reducedMotion: false,

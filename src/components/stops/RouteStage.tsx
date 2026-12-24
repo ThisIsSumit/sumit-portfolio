@@ -5,7 +5,7 @@ import { EASE_OUT } from '../../lib/motion';
 import { useDesignZoom } from '../../lib/useDesignZoom';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import { useSceneMode } from '../../scene/sceneStore';
-import { parkedProgress, scrollToStop, useRouteStore } from '../../scroll/routeStore';
+import { PARK_P, goToStop, useRouteStore } from '../../scroll/routeStore';
 import { ProjectStops } from './ProjectStops';
 import { RouteTracker } from './RouteTracker';
 import { StopBackdrop } from './StopBackdrop';
@@ -62,13 +62,16 @@ const fade = {
 export function RouteStage() {
   const large = useMediaQuery(LARGE);
   const active = useRouteStore((s) => s.activeStop);
+  // The card waits until the bus is parked at its stop.
+  const cardStop = useRouteStore((s) => s.cardStop);
   // Zoomed with the scene on smaller screens (like the hero text), so a tall card still fits.
   const zoom = useDesignZoom();
   // No 3D route on this device (WebGL off, ?scene=svg): the stops get the 2D scenery instead.
   const flat = useSceneMode() === 'fallback';
-  const cardBox = useFitCard(active, zoom);
+  const cardBox = useFitCard(cardStop, zoom);
   if (!large) return null;
   const project = active >= 0 ? routeProjects[active] : undefined;
+  const card = cardStop >= 0 ? routeProjects[cardStop] : undefined;
 
   return (
     // reducedMotion="user": no movement for visitors who ask for less (fades only).
@@ -112,7 +115,7 @@ export function RouteStage() {
                 {...fade}
                 className="pointer-events-auto absolute top-16 left-[var(--gutter)]"
               >
-                <RouteTracker current={active} onSelect={scrollToStop} />
+                <RouteTracker current={active} onSelect={goToStop} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -120,10 +123,10 @@ export function RouteStage() {
           {/* Zero-size anchor at the card's top-right corner: useFitCard scales from here. */}
           <div ref={cardBox} className="absolute top-[49px] right-[var(--gutter)] origin-top-right">
             <AnimatePresence initial={false}>
-              {project && (
+              {card && (
                 <StopCard
-                  key={active}
-                  project={project}
+                  key={cardStop}
+                  project={card}
                   stage
                   className="pointer-events-auto absolute top-0 right-0"
                 />
@@ -138,7 +141,7 @@ export function RouteStage() {
                 {...fade}
                 className="pointer-events-auto absolute bottom-[37px] left-[var(--gutter)]"
               >
-                <StopNav index={active} onSelect={scrollToStop} />
+                <StopNav index={active} onSelect={goToStop} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -164,7 +167,7 @@ export function RouteStops() {
   }, [large]);
 
   if (!large) return <ProjectStops />;
-  const at = (i: number) => ({ top: `calc((100% - 100svh) * ${parkedProgress(i).toFixed(4)})` });
+  const at = (i: number) => ({ top: `calc((100% - 100svh) * ${PARK_P[i].toFixed(4)})` });
   return (
     <>
       <span id="work" aria-hidden="true" className="absolute left-0" style={at(0)} />

@@ -15,6 +15,15 @@ const card: Variants = {
   hidden: {},
   shown: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
 };
+/** On the route stage the card itself slides in from the right as its blocks rise. */
+const stageCard: Variants = {
+  hidden: { opacity: 0, x: 40 },
+  shown: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.5, ease: EASE_OUT, staggerChildren: 0.08, delayChildren: 0.05 },
+  },
+};
 /** On the route stage the outgoing card fades out to the left. */
 const leave = { opacity: 0, x: -40, transition: { duration: 0.35, ease: EASE_OUT } };
 const rise: Variants = {
@@ -59,7 +68,7 @@ export function StopCard({
   return (
     <motion.article
       aria-labelledby={titleId}
-      variants={card}
+      variants={stage && !reduced ? stageCard : card}
       initial="hidden"
       {...(stage
         ? { animate: 'shown', exit: reduced ? { opacity: 0 } : leave }

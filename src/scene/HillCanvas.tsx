@@ -3,7 +3,7 @@
  * sun and mist, plus the route itself (Road, Stops, Bus, CameraRig), driven by the scroll
  * progress through #route (src/scroll/routeStore.ts).
  */
-import { useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { Billboard } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -26,6 +26,10 @@ import {
   mistTexture,
 } from './world';
 
+/** ?debug: stats, the curve and the live route numbers (src/scene/Debug.tsx). */
+const DEBUG = new URLSearchParams(window.location.search).has('debug');
+const Debug = lazy(() => import('./Debug'));
+
 /* Built once when this chunk loads. */
 const TERRAIN = buildTerrain();
 const STARS = buildStars();
@@ -36,21 +40,19 @@ const SUN_RISE_SECONDS = 2.4;
 
 /** Keeps the camera's field of view sensible on narrow screens. */
 function FitFov() {
-  const get = useThree((s) => s.get);
   const size = useThree((s) => s.size);
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
-    const camera = get().camera as THREE.PerspectiveCamera;
     const aspect = size.width / size.height;
     const halfH = Math.atan(Math.tan(THREE.MathUtils.degToRad(HERO_FOV / 2)) * HERO_ASPECT);
     const fov =
       aspect >= HERO_ASPECT
         ? HERO_FOV
         : Math.min(62, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(halfH) / aspect)));
-    camera.fov = fov;
-    camera.updateProjectionMatrix();
+    // The camera rig widens this per framing (follow, parked) and applies it every frame.
+    drive.baseFov = fov;
     invalidate();
-  }, [get, size, invalidate]);
+  }, [size, invalidate]);
   return null;
 }
 
@@ -183,6 +185,7 @@ function FrameDriver() {
       const active =
         visible &&
         (now - routeState.lastScrollAt < 600 ||
+          now - routeState.lastPointerAt < 1200 ||
           drive.settling ||
           now - drive.startedAt < SUN_RISE_SECONDS * 1000 + 300 ||
           !probe.current.done);
@@ -256,6 +259,11 @@ export default function HillCanvas() {
       <Stops />
       <FitFov />
       <FrameDriver />
+      {DEBUG && (
+        <Suspense fallback={null}>
+          <Debug />
+        </Suspense>
+      )}
     </Canvas>
   );
 }

@@ -4,13 +4,8 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { prefersReducedMotion } from '../scene/capabilities';
 import { routeState } from '../scene/sceneStore';
-import {
-  HERO_END,
-  STOP_COUNT,
-  parkedProgress,
-  setRouteScroller,
-  useRouteStore,
-} from './routeStore';
+import { routeProjects } from '../content';
+import { PARK_P, goToStop, setRouteScroller, useRouteStore } from './routeStore';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -30,21 +25,39 @@ export function startRouteScroll(): () => void {
   let lenis: Lenis | null = null;
   const tick = (time: number) => lenis?.raf(time * 1000);
   if (!reduced) {
-    // In-page links (nav "Work", "Start the route", deep links) glide like the stop buttons.
-    lenis = new Lenis({ anchors: { duration: 1.2 } });
+    lenis = new Lenis();
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
     setRouteScroller(lenis);
   }
 
+  /*
+   * In-page links glide with Lenis. Not Lenis' own `anchors` option: it ignores links whose
+   * click was already handled (the stop buttons and tracker rows drive to their stop with
+   * goToStop), and would replace that drive with its own quick glide.
+   * #work and #stop-… links drive the bus to their stop like the stop buttons.
+   */
+  const onAnchorClick = (e: MouseEvent) => {
+    if (!lenis || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey)
+      return;
+    const link = (e.target as Element | null)?.closest?.('a[href*="#"]');
+    if (!(link instanceof HTMLAnchorElement)) return;
+    const url = new URL(link.href);
+    if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return;
+    const id = decodeURIComponent(url.hash.slice(1));
+    const stop = id === 'work' ? 0 : routeProjects.findIndex((p) => `stop-${p.slug}` === id);
+    e.preventDefault();
+    if (stop >= 0) goToStop(stop);
+    else lenis.scrollTo(url.hash, { duration: 1.4 });
+  };
+  window.addEventListener('click', onAnchorClick);
+
   const { setProgress } = useRouteStore.getState();
-  const parked = Array.from({ length: STOP_COUNT }, (_, i) => parkedProgress(i));
-  // Snap to the nearest stop's parked point, but never inside the hero.
+  // Snap to the hero or to the middle of a stop's parked plateau: scrolling always ends parked.
+  const points = [0, ...PARK_P];
   const snapTo = (v: number) =>
-    v < HERO_END
-      ? v
-      : parked.reduce((best, x) => (Math.abs(x - v) < Math.abs(best - v) ? x : best));
+    points.reduce((best, x) => (Math.abs(x - v) < Math.abs(best - v) ? x : best));
 
   const proxy = { p: 0 };
   const tween = gsap.to(proxy, {
@@ -58,15 +71,16 @@ export function startRouteScroll(): () => void {
       trigger: route,
       start: 'top top',
       end: 'bottom bottom',
-      // Under reduced motion: follow the scroll directly, no lag and no snapping.
-      scrub: reduced ? true : 1,
+      // Progress follows the scroll directly; the bus adds its own heavy lag (Bus.tsx).
+      // Under reduced motion there is no snapping either.
+      scrub: true,
       snap: reduced
         ? undefined
         : {
             snapTo,
             // The stop nearest to where scrolling stopped, not one projected from its speed.
             inertia: false,
-            duration: 0.6,
+            duration: { min: 0.6, max: 1.6 },
             ease: 'power2.inOut',
             delay: 0.1,
             onStart: () => (routeState.autoScroll = true),
@@ -102,6 +116,7 @@ export function startRouteScroll(): () => void {
 
   return () => {
     window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('click', onAnchorClick);
     root.style.removeProperty('--route-fade');
     root.style.removeProperty('--route-visibility');
     tween.scrollTrigger?.kill();

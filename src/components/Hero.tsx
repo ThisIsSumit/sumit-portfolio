@@ -1,11 +1,11 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { type MouseEvent, useEffect, useRef, type CSSProperties } from 'react';
 import { a11y, hero, site } from '../content';
 import { useDesignZoom } from '../lib/useDesignZoom';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { cn } from '../lib/utils';
 import { prefersReducedMotion } from '../scene/capabilities';
 import { useSceneMode } from '../scene/sceneStore';
-import { useRouteStore } from '../scroll/routeStore';
+import { HERO_TEXT_END, goToStop, useRouteStore } from '../scroll/routeStore';
 import { HillScene } from './hero/HillScene';
 import { MobileHillScene, MobileStars } from './hero/MobileHillScene';
 
@@ -17,7 +17,7 @@ import { MobileHillScene, MobileStars } from './hero/MobileHillScene';
  */
 
 /** Share of the route's scroll over which the hero hands over to the drive (src/scroll). */
-const HANDOFF = { text: 0.08, hint: 0.03, scene: 0.15 } as const;
+const HANDOFF = { text: HERO_TEXT_END, hint: 0.03, scene: 0.15 } as const;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /**
@@ -71,7 +71,14 @@ export const Hero = () => {
   const zoom = useDesignZoom();
   // Render only the scene for this screen size (the desktop scene alone is ~600 SVG nodes).
   const phone = !useMediaQuery('(min-width: 768px)');
-  const [textRef, hintRef, sceneRef] = useHeroHandOff(useMediaQuery('(min-width: 64rem)'));
+  const large = useMediaQuery('(min-width: 64rem)');
+  const [textRef, hintRef, sceneRef] = useHeroHandOff(large);
+  // "Start the route": on the scroll-driven route, glide to stop 01 (the link still works without JS).
+  const startRoute = (e: MouseEvent) => {
+    if (!large) return;
+    e.preventDefault();
+    goToStop(0);
+  };
   return (
     <section
       id="hero"
@@ -130,7 +137,7 @@ export const Hero = () => {
           </a>
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-3 max-md:hidden lg:mt-[29px]">
-          <a href={hero.primaryCta.href} className={PRIMARY_CTA}>
+          <a href={hero.primaryCta.href} onClick={startRoute} className={PRIMARY_CTA}>
             {hero.primaryCta.label}
             <span aria-hidden>{hero.primaryCta.icon}</span>
           </a>

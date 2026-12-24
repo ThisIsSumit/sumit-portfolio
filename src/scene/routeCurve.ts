@@ -9,7 +9,7 @@
  */
 import * as THREE from 'three';
 import { routeProjects } from '../content';
-import { DRIVE_SHARE, STOP_COUNT } from '../scroll/routeStore';
+import { STOP_S } from '../scroll/routeStore';
 import { ROUTE_START_U, STOP_U, roadCurve } from './world';
 
 export const curve = roadCurve;
@@ -48,19 +48,23 @@ export function getFrame(
   return out;
 }
 
-const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
-
 /**
- * Scroll progress (0–1) → curve t. Each stop has an equal slice of the scroll: the bus drives
- * from the previous stop (or the hero) for DRIVE_SHARE of it, then waits at the stop.
- * Reduced motion: no drive, the bus is at one stop or the next.
+ * Route position s (src/scroll/routeStore.ts: 0 = hero, STOP_S[i] = parked at stop i) → curve t.
+ * Linear between those anchors, so the KEYS table there sets the pace of the whole drive.
  */
-export function progressToT(p: number, reduced: boolean) {
-  const x = THREE.MathUtils.clamp(p, 0, 1) * STOP_COUNT;
-  const i = Math.min(STOP_COUNT - 1, Math.floor(x));
-  const from = i === 0 ? HERO_T : PARK_T[i - 1];
-  const to = PARK_T[i];
-  const f = (x - i) / DRIVE_SHARE;
-  if (reduced) return f < 0.5 ? from : to;
-  return f >= 1 ? to : THREE.MathUtils.lerp(from, to, easeInOut(f));
+const ANCHORS: [number, number][] = [
+  [0, HERO_T],
+  ...STOP_S.map((s, i) => [s, PARK_T[i]] as [number, number]),
+];
+
+export function sToT(s: number) {
+  if (s <= 0) return HERO_T;
+  for (let i = 1; i < ANCHORS.length; i++) {
+    const [s1, t1] = ANCHORS[i];
+    if (s <= s1) {
+      const [s0, t0] = ANCHORS[i - 1];
+      return THREE.MathUtils.lerp(t0, t1, (s - s0) / (s1 - s0));
+    }
+  }
+  return ANCHORS[ANCHORS.length - 1][1];
 }

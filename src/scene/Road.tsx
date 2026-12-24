@@ -12,8 +12,7 @@ const uniforms = {
 };
 
 /**
- * The road surface (#E6DCC5). The stretch the bus has already driven is tinted saffron at low
- * opacity, fading out just behind the bus. Each vertex carries its curve position (aU).
+ * The road surface (#E6DCC5). The stretch the bus has already driven is tinted saffron (20%), fading out just behind the bus. Each vertex carries its curve position (aU).
  */
 const surface = new THREE.MeshBasicMaterial({ color: COLORS.road });
 surface.onBeforeCompile = (shader) => {
@@ -30,7 +29,7 @@ surface.onBeforeCompile = (shader) => {
       'vec4 diffuseColor = vec4( diffuse, opacity );',
       `vec4 diffuseColor = vec4( diffuse, opacity );
       float driven = 1.0 - smoothstep( uProgress - 0.012, uProgress, vU );
-      diffuseColor.rgb = mix( diffuseColor.rgb, uGlow, 0.24 * driven );`,
+      diffuseColor.rgb = mix( diffuseColor.rgb, uGlow, 0.2 * driven );`,
     );
 };
 

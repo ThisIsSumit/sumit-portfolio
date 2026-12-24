@@ -1,10 +1,18 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Billboard } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useRouteStore } from '../scroll/routeStore';
+import {
+  STOP_S,
+  activeStopAt,
+  cardStopAt,
+  parkedWeight,
+  scrollToS,
+  setBusDrives,
+  useRouteStore,
+} from '../scroll/routeStore';
 import { drive } from './drive';
-import { END_T, PARK_T, ROAD_LENGTH, getFrame, progressToT } from './routeCurve';
+import { END_T, PARK_T, ROAD_LENGTH, getFrame, sToT } from './routeCurve';
 import { routeState } from './sceneStore';
 import { COLORS, glowTexture } from './world';
 
@@ -13,13 +21,16 @@ const SCALE = 0.75;
 const WHEEL_R = 0.16;
 /** Lift above the road surface. */
 const LIFT = 0.02;
-/** Share of the gap to the scroll target covered per 60 fps frame: a heavy, smooth drive. */
-const FOLLOW = 0.08;
+/** Damping of the drive toward the scroll (THREE.MathUtils.damp lambda): lower = heavier. */
+const DRIVE_DAMP = 2.5;
+/** Damping of the bus turning onto the road's direction. */
+const STEER_DAMP = 8;
 /** Body bob while moving: ±3 px on screen (6 px peak to peak), ~2.4 bounces a second. */
 const BOB_PX = 3;
 const BOB_HZ = 2.4;
 
 const X_AXIS = new THREE.Vector3(1, 0, 0);
+const HEADING = new THREE.Quaternion();
 const UP = new THREE.Vector3(0, 1, 0);
 const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 
@@ -89,6 +100,8 @@ function Model({
             <boxGeometry args={[0.02, 0.06, 0.1]} />
           </mesh>
         ))}
+        {/* Headlights: a warm light on the ground ahead of the bus. */}
+        <pointLight color={COLORS.saffron} intensity={2} distance={6} position={[1.1, 0.4, 0]} />
       </group>
       {axles.map(([x, z], i) => (
         <group
@@ -128,17 +141,30 @@ export function Bus() {
   );
   const world = useMemo(() => new THREE.Vector3(), []);
 
+  // While the 3D bus runs, it decides when the bus is parked (the card waits for it).
+  useEffect(() => {
+    setBusDrives(true);
+    return () => setBusDrives(false);
+  }, []);
+
   useFrame(({ camera, size }, delta) => {
     const st = s.current;
     const dt = Math.min(delta, 0.1);
     const reduced = routeState.reducedMotion;
     const target = useRouteStore.getState().routeProgress;
 
-    // Heavy, smooth drive: lerp the real progress toward the scroll progress.
-    const k = 1 - (1 - FOLLOW) ** (dt * 60);
-    drive.p = reduced || st.first ? target : drive.p + (target - drive.p) * k;
+    // Heavy, smooth drive: damp the progress toward the scroll. Reduced motion: no drive, the
+    // bus is in the hero or at the stop reached last.
+    drive.p = reduced || st.first ? target : THREE.MathUtils.damp(drive.p, target, DRIVE_DAMP, dt);
     if (Math.abs(target - drive.p) < 1e-5) drive.p = target;
-    st.first = false;
+    const stop = activeStopAt(drive.p);
+    drive.s = reduced ? (stop < 0 ? 0 : STOP_S[stop]) : scrollToS(drive.p);
+    drive.parkWeight = parkedWeight(drive.s);
+
+    // The card shows once the bus is parked.
+    const card = cardStopAt(drive.s);
+    const store = useRouteStore.getState();
+    if (store.cardStop !== card) store.setCardStop(card);
 
     // Leaving the last stop: drive on to the end of the road (reduced motion: stay parked).
     const t =
@@ -148,8 +174,8 @@ export function Bus() {
             END_T,
             easeInOut(Math.min(1, routeState.exit / 0.7)),
           )
-        : progressToT(drive.p, reduced);
-    const travelled = (t - drive.t) * ROAD_LENGTH;
+        : sToT(drive.s);
+    const travelled = st.first ? 0 : (t - drive.t) * ROAD_LENGTH;
     drive.t = t;
     drive.settling = drive.p !== target;
 
@@ -160,8 +186,12 @@ export function Bus() {
     if (!g) return;
     getFrame(t, frame);
     g.position.copy(frame.position).addScaledVector(UP, LIFT);
-    // Quaternion from +x to the tangent: the bus faces down the road and never flips.
-    g.quaternion.setFromUnitVectors(X_AXIS, frame.tangent);
+    // Quaternion from +x to the tangent: the bus faces down the road and never flips. It turns
+    // into bends smoothly (snaps on the first frame and under reduced motion).
+    HEADING.setFromUnitVectors(X_AXIS, frame.tangent);
+    if (reduced || st.first) g.quaternion.copy(HEADING);
+    else g.quaternion.slerp(HEADING, 1 - Math.exp(-STEER_DAMP * dt));
+    st.first = false;
 
     // The halo marks the parked bus in the wide hero shot; close up it would wash it out.
     HALO.opacity = 0.35 * drive.heroWeight;
