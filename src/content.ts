@@ -20,6 +20,9 @@ import hawkeyeImg from './assets/projects/Hawkeye.webp';
 import shikshaImg from './assets/projects/siksha-sathi.webp';
 import moneyManagerImg from './assets/projects/Money-Manager.webp';
 import linguachatImg from './assets/projects/Linguachat.webp';
+import devconnectImg from './assets/projects/devconnect.png';
+import devbusImg from './assets/projects/devbus.png';
+import nexaiImg from './assets/projects/nexa.png';
 import portraitImg from './assets/me.webp';
 import gallery1 from './assets/c1.webp';
 import gallery2 from './assets/c2.webp';
@@ -214,6 +217,7 @@ export const routeProjects: RouteProject[] = [
     ],
     links: [{ label: 'GitHub', href: `${GITHUB_URL}/dev-connect`, kind: 'github' }],
     video: null, // TODO(content): e.g. "videos/devconnect.mp4"
+    image: devconnectImg,
   },
   {
     slug: 'devbus',
@@ -252,6 +256,7 @@ export const routeProjects: RouteProject[] = [
       { label: 'Case study', href: '', kind: 'case-study' }, // TODO(content): URL or in-page case study
     ],
     video: null, // TODO(content): design shows a "DevBus demo video" placeholder, e.g. "videos/devbus.mp4"
+    image: devbusImg,
   },
   {
     slug: 'hawkeye-ai',
@@ -279,8 +284,8 @@ export const routeProjects: RouteProject[] = [
     image: hawkeyeImg,
   },
   {
-    // The design's fourth stop. No repo or text exists for it yet: the card shows its title and
-    // an empty video slot, and every empty field and link stays hidden.
+    // The design's fourth stop. No repo or text exists for it yet: the card uses its banner image,
+    // and every empty field and link stays hidden.
     slug: 'nexa',
     stop: '04',
     title: 'Nexa', // from design
@@ -291,6 +296,7 @@ export const routeProjects: RouteProject[] = [
     highlights: [], // TODO(content)
     links: [], // TODO(content)
     video: null, // TODO(content)
+    image: nexaiImg,
   },
 ];
 
@@ -1063,6 +1069,7 @@ export const hire = {
         forUsers:
           'Riders see buses moving on the map, get arrival predictions and receive a push alert before their bus reaches the stop.', // from design
         video: hireRoute('devbus')?.video ?? null,
+        image: hireRoute('devbus')?.image,
       },
       // Nexa (route stop 04) has no content yet, so it has no case study here. TODO(content).
       {
@@ -1091,6 +1098,7 @@ export const hire = {
         forUsers:
           'Developers post code, images and repos, ask questions, follow each other, chat, and get push notifications.',
         video: null, // TODO(content)
+        image: hireRoute('devconnect')?.image,
       },
     ] satisfies HireCaseStudy[],
   },

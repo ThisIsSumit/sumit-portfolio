@@ -1,7 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, type Connect, type Plugin } from 'vite';
 
 // A NODE_ENV=development left in the shell (or the user environment) would make `vite build`
 // bundle React's development build: twice the size and much slower. Builds are always production.
@@ -25,9 +25,30 @@ function resolveBase(): string {
   return process.env.GITHUB_ACTIONS === 'true' && repoName ? `/${repoName}/` : '/';
 }
 
+/**
+ * GitHub Pages answers /hire with a redirect to /hire/. The dev and preview servers don't: they
+ * serve the portfolio's index.html for /hire instead. Redirect it the same way there.
+ */
+function hireTrailingSlash(): Plugin {
+  const redirect =
+    (base: string): Connect.NextHandleFunction =>
+    (req, res, next) => {
+      const [path, query] = (req.url ?? '').split('?');
+      if (path !== `${base}hire`) return next();
+      res.statusCode = 301;
+      res.setHeader('Location', `${base}hire/${query ? `?${query}` : ''}`);
+      res.end();
+    };
+  return {
+    name: 'hire-trailing-slash',
+    configureServer: (server) => void server.middlewares.use(redirect(server.config.base)),
+    configurePreviewServer: (server) => void server.middlewares.use(redirect(server.config.base)),
+  };
+}
+
 export default defineConfig({
   base: resolveBase(),
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), hireTrailingSlash()],
   build: {
     rollupOptions: {
       // Two pages: the portfolio, and /hire (its own lightweight bundle, see src/hire/main.tsx).
