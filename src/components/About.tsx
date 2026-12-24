@@ -23,7 +23,7 @@ const GALLERY = [
 
 export const About = () => {
   return (
-    <Section id="about" index="01" label="About">
+    <Section id="about" index="03" label="About">
       <div className="grid gap-x-12 gap-y-14 lg:grid-cols-12">
         {/* Statement + story */}
         <div className="lg:col-span-7">
@@ -39,11 +39,12 @@ export const About = () => {
               admin platforms, automation systems, and APIs that are production-ready.
             </p>
             <p className="text-[15px] leading-relaxed text-text-muted">
-              I've shipped live GPS tracking with 5-meter accuracy, Firebase-based messaging
-              architectures, and role-based admin dashboards for real operations. Beyond
-              internships, I've built a social-media automation system, a cross-platform database
-              backup CLI with multi-cloud support, and analytics-driven finance and subscription
-              apps. I care about clean architecture, performance and reliable system design.
+              I've shipped live GPS tracking that cut delivery delays by 15 minutes an order,
+              Firebase-based messaging architectures, and role-based admin dashboards for real
+              operations. Beyond internships, I've built a social-media automation system, a
+              cross-platform database backup CLI with multi-cloud support, and analytics-driven
+              finance and subscription apps. I care about clean architecture, performance and
+              reliable system design.
             </p>
             <p className="text-[15px] leading-relaxed text-text-muted">
               Outside of code: UI/UX design, hackathons, mentoring peers, teaching, writing, gaming

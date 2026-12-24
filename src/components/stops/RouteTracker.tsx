@@ -1,8 +1,19 @@
+import { motion } from 'motion/react';
+import type { MouseEvent } from 'react';
 import { route, routeProjects } from '../../content';
 import { cn } from '../../lib/utils';
 
-/** "The route" panel: all four stops, the current one in saffron. Each links to its stop. */
-export function RouteTracker({ current }: { current: number }) {
+/**
+ * "The route" panel: every stop, the current one with a saffron dot that slides between
+ * rows (layoutId). Each row links to its stop; with `onSelect` it glides there instead.
+ */
+export function RouteTracker({
+  current,
+  onSelect,
+}: {
+  current: number;
+  onSelect?: (index: number) => void;
+}) {
   return (
     <nav
       aria-label={route.panelTitle}
@@ -14,23 +25,31 @@ export function RouteTracker({ current }: { current: number }) {
       <ol className="mt-[13px] space-y-[13px]">
         {routeProjects.map((p, i) => {
           const active = i === current;
+          const select = onSelect
+            ? (e: MouseEvent) => {
+                e.preventDefault();
+                onSelect(i);
+              }
+            : undefined;
           return (
             <li key={p.slug}>
               <a
                 href={`#stop-${p.slug}`}
+                onClick={select}
                 aria-current={active ? 'step' : undefined}
                 className="group touch-hit flex h-6 items-center text-[15px] leading-none"
               >
-                <span aria-hidden className="relative flex w-2.5 justify-center">
+                <span aria-hidden className="relative flex w-2.5 items-center justify-center">
+                  <span className="size-2.5 shrink-0 rounded-full bg-line-strong" />
                   {active && (
-                    <span className="absolute top-1/2 left-1/2 size-[26px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-saffron/20" />
+                    <motion.span
+                      layoutId="route-dot"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="absolute -inset-2 grid place-items-center rounded-full bg-saffron/20"
+                    >
+                      <span className="size-3.5 rounded-full bg-saffron" />
+                    </motion.span>
                   )}
-                  <span
-                    className={cn(
-                      'relative shrink-0 rounded-full',
-                      active ? 'size-3.5 bg-saffron' : 'size-2.5 bg-line-strong',
-                    )}
-                  />
                 </span>
                 <span
                   className={cn(

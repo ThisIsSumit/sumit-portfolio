@@ -55,3 +55,18 @@
 ::-webkit-scrollbar-thumb:hover {
   @apply bg-primary/50;
 }
+
+/*
+ * Sections below the hero on phones and tablets (PageRest Deferred): skipped until near the
+ * viewport. `auto` keeps a section's real height once it has rendered. data-render-all (set on
+ * the first in-page link click) renders them all, so smooth jumps land on the right place.
+ */
+@media (width < 64rem) {
+  .deferred-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+  html[data-render-all] .deferred-section {
+    content-visibility: visible;
+  }
+}

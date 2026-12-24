@@ -158,9 +158,12 @@ export const hero = {
   secondaryCta: { label: 'GitHub', href: GITHUB_URL },
   // TODO(design): PNG shows "2 remote internships · 10,000+ users served · 4 shipped projects".
   stats: [
-    { value: '3', label: 'engineering internships' },
-    { value: '1,500+', label: 'GitHub contributions in 2025' },
-    { value: '6', label: 'projects built end-to-end' },
+    // Every number from the résumé (Sumit_Kumar_Resume.pdf): two internships (Grocery On Wheels, SCM),
+    // "serving 10K+ users" (SCM) and "2100+ commits across production Flutter and AI integration projects".
+    // Earlier values (3 internships, 1,500+ contributions in 2025, 6 projects) did not match it.
+    { value: '2', label: 'remote internships' },
+    { value: '10,000+', label: 'users served' },
+    { value: '2,100+', label: 'commits in production projects' },
   ] satisfies Metric[],
   scrollHint: 'scroll to drive the route', // from design
   mobile: {
@@ -169,23 +172,47 @@ export const hero = {
   },
 };
 
-/* ================================================================== Projects: the 4 route stops */
+/* ================================================================== Projects: the route stops */
 
 /*
- * The four stops are the ones named in the design (hero pins + "The route" panel).
- * TODO(content): DevConnect, DevBus and Nexa do not exist anywhere in the current site. Only HawkEye AI does.
+ * The four stops named in the design (hero pins + "The route" panel), in route order. Every count
+ * on the route (stops, pins, scroll length) follows this list.
  */
 export const routeProjects: RouteProject[] = [
   {
     slug: 'devconnect',
     stop: '01',
     title: 'DevConnect', // from design
-    category: '', // TODO(content)
+    // Drafted only from the repo README (github.com/ThisIsSumit/dev-connect). TODO(content): review.
+    category: 'Mobile',
     badge: '', // TODO(content)
-    oneLiner: '', // TODO(content)
-    tech: ['React Native'], // from design (Skills: React Native used in "DevConnect, DevBus"). TODO(content): full stack
-    highlights: [], // TODO(content): 3 highlights
-    links: [], // TODO(content)
+    oneLiner:
+      'A social app for developers: post code, images and repos, ask questions, follow people and chat.',
+    tech: [
+      'React Native',
+      'Expo',
+      'TypeScript',
+      'Node.js',
+      'Express',
+      'PostgreSQL',
+      'Redis',
+      'Firebase',
+    ],
+    highlights: [
+      {
+        lead: 'Posts with code, images and GitHub repos',
+        text: 'in a paged feed with For you, Following and Q&A tabs.',
+      },
+      {
+        lead: 'Firestore chat',
+        text: 'with an inbox and unread counts, guarded by tested security rules.',
+      },
+      {
+        lead: 'Push notifications',
+        text: 'for likes, comments, follows, mentions and messages, even when the app is closed.',
+      },
+    ],
+    links: [{ label: 'GitHub', href: `${GITHUB_URL}/dev-connect`, kind: 'github' }],
     video: null, // TODO(content): e.g. "videos/devconnect.mp4"
   },
   {
@@ -221,7 +248,7 @@ export const routeProjects: RouteProject[] = [
     ],
     links: [
       { label: 'Live demo', href: '', kind: 'live' }, // TODO(content): URL
-      { label: 'GitHub', href: '', kind: 'github' }, // TODO(content): URL
+      { label: 'GitHub', href: `${GITHUB_URL}/DevBus-`, kind: 'github' },
       { label: 'Case study', href: '', kind: 'case-study' }, // TODO(content): URL or in-page case study
     ],
     video: null, // TODO(content): design shows a "DevBus demo video" placeholder, e.g. "videos/devbus.mp4"
@@ -252,6 +279,8 @@ export const routeProjects: RouteProject[] = [
     image: hawkeyeImg,
   },
   {
+    // The design's fourth stop. No repo or text exists for it yet: the card shows its title and
+    // an empty video slot, and every empty field and link stays hidden.
     slug: 'nexa',
     stop: '04',
     title: 'Nexa', // from design
@@ -423,7 +452,7 @@ export const experiences: ExperienceEntry[] = [
     location: 'Remote',
     highlights: [
       { value: '10K+', label: 'users served' }, // résumé: "serving 10K+ users"
-      { value: '98%', label: 'Kafka delivery' }, // résumé: "98% delivery reliability" (Kafka in its stack)
+      { value: '98%', label: 'delivery reliability' }, // résumé: "98% delivery reliability" (design said "Kafka delivery")
       { value: '80%', label: 'faster startup' }, // résumé: "80% reduction in server startup times"
     ],
     // from design; matches the résumé bullets (JWT RBAC, GPS tracking, Docker on AWS EC2, Kafka).
@@ -534,7 +563,8 @@ export const skillCategories: SkillCategory[] = [
       { name: 'React Native', usedIn: 'DevConnect, DevBus' }, // from design
       { name: 'Expo', usedIn: 'dev builds, push, location' }, // from design
       { name: 'Flutter', usedIn: 'two production internships' }, // from design (matches SCM + Grocery On Wheels)
-      { name: 'Reanimated', usedIn: '60 FPS animations' }, // from design
+      // Design said "60 FPS animations", but the résumé's 60 FPS is the Flutter app. TODO(content): where used.
+      { name: 'Reanimated', usedIn: null },
       { name: 'Firebase', usedIn: 'auth, chat, notifications' }, // from design
       { name: 'Background location', usedIn: 'DevBus foreground service' }, // from design
       { name: 'Dart', usedIn: 'Grocery On Wheels' },
@@ -562,7 +592,7 @@ export const skillCategories: SkillCategory[] = [
       { name: 'Node.js', usedIn: 'DocuSense, Shiksha Saathi, LinguaChat' },
       { name: 'Java', usedIn: 'SCM Software Labs, Pragament Tech Solutions' },
       // TODO(content): "15+" comes from the earlier site; the résumé gives no API count.
-      { name: 'REST APIs', usedIn: '15+ APIs at SCM Software Labs' },
+      { name: 'REST APIs', usedIn: 'Spring Boot APIs at SCM Software Labs' }, // "15+" is not on the résumé
       { name: 'Kafka', usedIn: 'SCM Software Labs' },
       { name: 'Microservices', usedIn: 'Pragament Tech Solutions' },
       { name: 'WebSockets', usedIn: 'HawkEye AI' },
@@ -665,7 +695,7 @@ export const terminal = {
     ],
     whoami: [
       "I'm Sumit — a software engineer who builds high-performance mobile and backend systems.",
-      'B.Tech in Computer Science · NIT Hamirpur · Jan 2022 – Jul 2027',
+      'Integrated B.Tech + M.Tech, Computer Science & Engineering · NIT Hamirpur · Jan 2022 – Jul 2027',
     ],
     projects: routeProjects.map(
       (p) => `  ${p.stop}  ${p.title}${p.oneLiner ? `  —  ${p.oneLiner}` : ''}`,
@@ -713,16 +743,17 @@ export const about = {
   },
   paragraphs: [
     "I'm Sumit — a software engineer who builds high-performance mobile and backend systems. I specialize in Flutter, Node.js and Spring Boot: real-time applications, admin platforms, automation systems, and APIs that are production-ready.",
-    "I've shipped live GPS tracking with 5-meter accuracy, Firebase-based messaging architectures, and role-based admin dashboards for real operations. Beyond internships, I've built a social-media automation system, a cross-platform database backup CLI with multi-cloud support, and analytics-driven finance and subscription apps. I care about clean architecture, performance and reliable system design.",
+    "I've shipped live GPS tracking that cut delivery delays by 15 minutes an order, Firebase-based messaging architectures, and role-based admin dashboards for real operations. Beyond internships, I've built a social-media automation system, a cross-platform database backup CLI with multi-cloud support, and analytics-driven finance and subscription apps. I care about clean architecture, performance and reliable system design.",
     "Outside of code: UI/UX design, hackathons, mentoring peers, teaching, writing, gaming and video editing — and I'm a big Marvel fan.",
   ],
   quote: '“If you fail to find yourself, create yourself!”',
   resumeLink: 'Read the full résumé',
   stats: [
-    { value: '10K+', label: 'Products managed in admin dashboards' },
-    { value: '500+', label: 'Daily orders powered in production' },
-    { value: '99.9%', label: 'Uptime on Firebase messaging' },
-    { value: '1000+', label: 'Weekly posts automated' },
+    // From the résumé. The earlier stats (10K+ products, 500+ daily orders, 99.9% uptime, 1000+ weekly posts) were not on it.
+    { value: '15 min', label: 'Delivery delay cut per order with live GPS' },
+    { value: '550+', label: 'Coding problems solved' },
+    { value: '500+', label: 'Freshers taught in robotics workshops' },
+    { value: '100+', label: 'Teams at the SIH internal round (runner-up)' },
   ] satisfies Metric[],
   gallery: [
     { src: gallery1, alt: 'Group selfie with friends at a tech event' },
@@ -738,7 +769,7 @@ export const education = {
   degrees: [
     {
       institution: 'NIT Hamirpur',
-      degree: 'B.Tech in Computer Science',
+      degree: 'Integrated B.Tech + M.Tech, Computer Science & Engineering', // as on the résumé
       period: 'Jan 2022 – Jul 2027',
     },
   ],
@@ -828,7 +859,8 @@ export const hire = {
     stats: [
       { value: '10,000+', label: 'users served at SCM' },
       { value: '2', label: 'remote internships' },
-      { value: '4', label: 'products built end to end' },
+      // Résumé: "2100+ commits across production … projects". The design's "4 products" was not on it.
+      { value: '2,100+', label: 'commits in production projects' },
     ], // from prompt
   },
   scoper: {
@@ -1032,16 +1064,7 @@ export const hire = {
           'Riders see buses moving on the map, get arrival predictions and receive a push alert before their bus reaches the stop.', // from design
         video: hireRoute('devbus')?.video ?? null,
       },
-      {
-        slug: 'nexa',
-        title: 'Nexa',
-        kicker: '', // TODO(content)
-        tech: [], // TODO(content)
-        problem: null, // TODO(content)
-        built: null, // TODO(content)
-        forUsers: null, // TODO(content)
-        video: null, // TODO(content)
-      },
+      // Nexa (route stop 04) has no content yet, so it has no case study here. TODO(content).
       {
         slug: 'hawkeye-ai',
         title: 'HawkEye AI',
@@ -1059,11 +1082,14 @@ export const hire = {
       {
         slug: 'devconnect',
         title: 'DevConnect',
-        kicker: '', // TODO(content)
-        tech: ['React Native'],
+        // Drafted only from the repo README (github.com/ThisIsSumit/dev-connect). TODO(content): review.
+        kicker: 'Mobile · Social',
+        tech: hireRoute('devconnect')?.tech ?? [],
         problem: null, // TODO(content)
-        built: null, // TODO(content)
-        forUsers: null, // TODO(content)
+        built:
+          'An Expo app with a paged feed, Q&A, profiles and Firestore chat, on a Node.js API with PostgreSQL and Redis.',
+        forUsers:
+          'Developers post code, images and repos, ask questions, follow each other, chat, and get push notifications.',
         video: null, // TODO(content)
       },
     ] satisfies HireCaseStudy[],

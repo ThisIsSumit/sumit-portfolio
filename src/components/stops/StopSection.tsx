@@ -1,17 +1,22 @@
 import { motion, useReducedMotion, type Variants } from 'motion/react';
+import type { MouseEvent } from 'react';
 import { route, routeProjects, type ContentLink, type RouteProject } from '../../content';
 import { EASE_OUT } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 import { DemoVideo } from './DemoVideo';
-import { RouteTracker } from './RouteTracker';
 
 const TOTAL = String(routeProjects.length).padStart(2, '0');
 
-/** Card entrance: each block rises in turn. Reduced motion: shown at once, no movement. */
+/**
+ * Card entrance: each block (label, title, video, chips, bullets, buttons) rises 24 px in turn,
+ * 80 ms apart. Reduced motion: shown at once, no movement.
+ */
 const card: Variants = {
   hidden: {},
-  shown: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } },
+  shown: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
 };
+/** On the route stage the outgoing card fades out to the left. */
+const leave = { opacity: 0, x: -40, transition: { duration: 0.35, ease: EASE_OUT } };
 const rise: Variants = {
   hidden: { opacity: 0, y: 24 },
   shown: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE_OUT } },
@@ -29,7 +34,19 @@ const LINK_STYLE: Record<ContentLink['kind'], string> = {
     'h-12 rounded-pill border-[1.5px] border-line-strong px-[21px] font-semibold text-ink hover:border-ink-muted',
 };
 
-function StopCard({ project }: { project: RouteProject }) {
+/**
+ * A project card. In the page flow (phones) it reveals when scrolled into view; on the route
+ * stage (`stage`) it animates in when mounted and out when the next stop replaces it.
+ */
+export function StopCard({
+  project,
+  stage = false,
+  className,
+}: {
+  project: RouteProject;
+  stage?: boolean;
+  className?: string;
+}) {
   const reduced = useReducedMotion();
   const item = reduced ? still : rise;
   const label = [`${route.stopLabel} ${project.stop} / ${TOTAL}`, project.category]
@@ -44,9 +61,13 @@ function StopCard({ project }: { project: RouteProject }) {
       aria-labelledby={titleId}
       variants={card}
       initial="hidden"
-      whileInView="shown"
-      viewport={{ once: true, amount: 0.25 }}
-      className="relative w-full rounded-2xl border border-line bg-surface/95 px-5 pt-[29px] sm:px-7 pb-[30px] shadow-[0_30px_80px_-40px_rgb(0_0_0/0.6)] backdrop-blur-sm lg:w-[557px]"
+      {...(stage
+        ? { animate: 'shown', exit: reduced ? { opacity: 0 } : leave }
+        : { whileInView: 'shown', viewport: { once: true, amount: 0.25 } })}
+      className={cn(
+        'relative w-full rounded-2xl border border-line bg-surface/95 px-5 pt-[29px] pb-[30px] shadow-[0_30px_80px_-40px_rgb(0_0_0/0.6)] backdrop-blur-sm sm:px-7 lg:w-[557px]',
+        className,
+      )}
     >
       <motion.div variants={item} className="flex items-start justify-between gap-4">
         <p className="pt-[3px] font-mono text-eyebrow leading-5 tracking-normal text-saffron uppercase">
@@ -140,9 +161,26 @@ function StopCard({ project }: { project: RouteProject }) {
   );
 }
 
-function StopNav({ index }: { index: number }) {
+/**
+ * Previous / next stop. With `onSelect` (the route stage) the links glide to the stop's parked
+ * point instead of jumping to its anchor.
+ */
+export function StopNav({
+  index,
+  onSelect,
+}: {
+  index: number;
+  onSelect?: (index: number) => void;
+}) {
   const prev = routeProjects[index - 1];
   const next = routeProjects[index + 1];
+  const select = (i: number) =>
+    onSelect
+      ? (e: MouseEvent) => {
+          e.preventDefault();
+          onSelect(i);
+        }
+      : undefined;
   const pill =
     'inline-flex h-[49px] items-center rounded-pill border-[1.5px] border-line bg-sky/80 text-base font-semibold text-ink backdrop-blur-sm transition-colors duration-200 hover:border-saffron hover:text-saffron';
   return (
@@ -150,6 +188,7 @@ function StopNav({ index }: { index: number }) {
       {prev && (
         <a
           href={`#stop-${prev.slug}`}
+          onClick={select(index - 1)}
           aria-label={`${route.prevLabel}: ${prev.title}`}
           className={cn(pill, 'w-[49px] justify-center text-lg')}
         >
@@ -157,7 +196,11 @@ function StopNav({ index }: { index: number }) {
         </a>
       )}
       {next && (
-        <a href={`#stop-${next.slug}`} className={cn(pill, 'px-[22px]')}>
+        <a
+          href={`#stop-${next.slug}`}
+          onClick={select(index + 1)}
+          className={cn(pill, 'px-[22px]')}
+        >
           {route.nextLabel}: {next.title}&nbsp;<span aria-hidden>→</span>
         </a>
       )}
@@ -166,39 +209,26 @@ function StopNav({ index }: { index: number }) {
 }
 
 /**
- * One project stop. On large screens the section is 175svh tall and its content is
- * pinned: the bus drives in while the section scrolls up, then holds while it is pinned
- * (see src/scene/useRouteScroll.ts, which reads [data-route-stop]).
- * Below lg there is no 3D scene: the stops hang off a simple vertical route instead
- * (the road line is drawn by ProjectStops; each stop adds its numbered pin).
+ * One project stop in the page flow, used below lg (on large screens the stops play on the
+ * route stage instead, see RouteStage). The stops hang off a simple vertical route: the road
+ * line is drawn by ProjectStops, each stop adds its numbered pin.
  */
 export function StopSection({ project, index }: { project: RouteProject; index: number }) {
   return (
     <section
       id={`stop-${project.slug}`}
-      data-route-stop
       aria-labelledby={`stop-${project.slug}-title`}
-      className="relative scroll-mt-0 py-8 lg:h-[175svh] lg:py-0"
+      className="relative scroll-mt-0 py-8"
     >
-      <div className="lg:sticky lg:top-0 lg:h-svh">
-        <div className="relative mx-auto flex h-full max-w-[1440px] flex-col gap-6 px-[var(--gutter)] max-lg:pl-[calc(var(--gutter)+52px)] lg:block">
-          {/* Vertical-route pin (below lg). */}
-          <span
-            aria-hidden="true"
-            className="absolute top-7 left-[var(--gutter)] grid size-[34px] place-items-center rounded-lg border-2 border-saffron bg-sky font-mono text-[15px] text-saffron lg:hidden"
-          >
-            {project.stop}
-          </span>
-          <div className="max-lg:hidden lg:absolute lg:top-16 lg:left-[var(--gutter)]">
-            <RouteTracker current={index} />
-          </div>
-          <div className="lg:absolute lg:top-[49px] lg:right-[var(--gutter)]">
-            <StopCard project={project} />
-          </div>
-          <div className="lg:absolute lg:bottom-[37px] lg:left-[var(--gutter)]">
-            <StopNav index={index} />
-          </div>
-        </div>
+      <div className="relative mx-auto flex max-w-[1440px] flex-col gap-6 px-[var(--gutter)] pl-[calc(var(--gutter)+52px)]">
+        <span
+          aria-hidden="true"
+          className="absolute top-7 left-[var(--gutter)] grid size-[34px] place-items-center rounded-lg border-2 border-saffron bg-sky font-mono text-[15px] text-saffron"
+        >
+          {project.stop}
+        </span>
+        <StopCard project={project} />
+        <StopNav index={index} />
       </div>
     </section>
   );

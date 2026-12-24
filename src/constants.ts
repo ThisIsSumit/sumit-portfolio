@@ -13,10 +13,11 @@ export const LINKEDIN_URL = 'https://www.linkedin.com/in/sumitthisside';
 export const CERTIFICATIONS_URL = `${LINKEDIN_URL}/details/certifications/`;
 
 export const ABOUT_STATS: Stat[] = [
-  { value: 10, suffix: 'K+', label: 'Products managed in admin dashboards' },
-  { value: 500, suffix: '+', label: 'Daily orders powered in production' },
-  { value: 99.9, decimals: 1, suffix: '%', label: 'Uptime on Firebase messaging' },
-  { value: 1000, suffix: '+', label: 'Weekly posts automated' },
+  // From the résumé. The earlier stats (10K+ products, 500+ daily orders, 99.9% uptime, 1000+ weekly posts) were not on it.
+  { value: 15, suffix: ' min', label: 'Delivery delay cut per order with live GPS' },
+  { value: 550, suffix: '+', label: 'Coding problems solved' },
+  { value: 500, suffix: '+', label: 'Freshers taught in robotics workshops' },
+  { value: 100, suffix: '+', label: 'Teams at the SIH internal round (runner-up)' },
 ];
 
 export const PROJECTS: Project[] = [
@@ -161,7 +162,7 @@ export const PROJECTS: Project[] = [
 export const EDUCATION: Education[] = [
   {
     institution: 'NIT Hamirpur',
-    degree: 'B.Tech in Computer Science',
+    degree: 'Integrated B.Tech + M.Tech, Computer Science & Engineering', // as on the résumé
     period: 'Jan 2022 – Jul 2027',
   },
 ];
