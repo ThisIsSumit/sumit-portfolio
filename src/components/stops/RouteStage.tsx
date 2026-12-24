@@ -5,7 +5,7 @@ import { EASE_OUT } from '../../lib/motion';
 import { useDesignZoom } from '../../lib/useDesignZoom';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import { useSceneMode } from '../../scene/sceneStore';
-import { PARK_P, goToStop, useRouteStore } from '../../scroll/routeStore';
+import { PARK_P, goToStop, nearestStop, scrollToS, useRouteStore } from '../../scroll/routeStore';
 import { ProjectStops } from './ProjectStops';
 import { RouteTracker } from './RouteTracker';
 import { StopBackdrop } from './StopBackdrop';
@@ -64,13 +64,17 @@ export function RouteStage() {
   const active = useRouteStore((s) => s.activeStop);
   // The card waits until the bus is parked at its stop.
   const cardStop = useRouteStore((s) => s.cardStop);
+  // 2D scenery (no 3D): it switches to the next stop halfway through the drive, and its bus
+  // then drives in to the sign.
+  const sceneStop = useRouteStore((s) =>
+    s.activeStop < 0 ? -1 : nearestStop(scrollToS(s.routeProgress)),
+  );
   // Zoomed with the scene on smaller screens (like the hero text), so a tall card still fits.
   const zoom = useDesignZoom();
   // No 3D route on this device (WebGL off, ?scene=svg): the stops get the 2D scenery instead.
   const flat = useSceneMode() === 'fallback';
   const cardBox = useFitCard(cardStop, zoom);
   if (!large) return null;
-  const project = active >= 0 ? routeProjects[active] : undefined;
   const card = cardStop >= 0 ? routeProjects[cardStop] : undefined;
 
   return (
@@ -87,7 +91,7 @@ export function RouteStage() {
         }}
       >
         <AnimatePresence>
-          {flat && project && (
+          {flat && sceneStop >= 0 && (
             <motion.div
               key="backdrop"
               initial={{ opacity: 0 }}
@@ -95,7 +99,10 @@ export function RouteStage() {
               exit={{ opacity: 0 }}
               className="absolute inset-0 -z-10 bg-sky"
             >
-              <StopBackdrop stop={project.stop} title={project.title} />
+              <StopBackdrop
+                stop={routeProjects[sceneStop].stop}
+                title={routeProjects[sceneStop].title}
+              />
             </motion.div>
           )}
         </AnimatePresence>

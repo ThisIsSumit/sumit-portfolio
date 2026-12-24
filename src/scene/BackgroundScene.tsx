@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { a11y } from '../content';
 import { useRouteStore } from '../scroll/routeStore';
-import { canRender3D, prefersReducedMotion } from './capabilities';
+import { noSceneReason, prefersReducedMotion } from './capabilities';
 import { routeState, setSceneMode, useSceneMode } from './sceneStore';
 
 const HillCanvas = lazy(() => import('./HillCanvas'));
@@ -13,7 +13,8 @@ const HillCanvas = lazy(() => import('./HillCanvas'));
  * devices that get the fallback).
  */
 export function BackgroundScene() {
-  const [allowed] = useState(canRender3D);
+  const [reason] = useState(noSceneReason);
+  const allowed = reason === null;
   const mode = useSceneMode();
   const [visible, setVisible] = useState(true);
   const cut = useRef<HTMLDivElement>(null);
@@ -30,8 +31,8 @@ export function BackgroundScene() {
   }, []);
 
   useEffect(() => {
-    if (!allowed) setSceneMode('fallback');
-  }, [allowed]);
+    if (reason) setSceneMode('fallback', reason);
+  }, [reason]);
 
   useEffect(() => {
     const route = document.getElementById('route');

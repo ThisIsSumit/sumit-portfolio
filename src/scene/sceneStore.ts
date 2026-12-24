@@ -10,10 +10,13 @@ export type SceneMode = 'pending' | '3d' | 'fallback';
 let mode: SceneMode = 'pending';
 const listeners = new Set<() => void>();
 
-export function setSceneMode(next: SceneMode) {
+export function setSceneMode(next: SceneMode, reason?: string) {
   // fallback is terminal: once 3D has been given up on, it stays off.
   if (mode === next || mode === 'fallback') return;
   mode = next;
+  // Say why, so a missing 3D scene is easy to diagnose (?scene=3d forces it).
+  if (next === 'fallback')
+    console.info(`[hill-route] 3D scene off (${reason}): using the SVG scene.`);
   listeners.forEach((l) => l());
 }
 

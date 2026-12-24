@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { motion } from 'motion/react';
 import { route } from '../../content';
 import { buildFacets } from '../../scene/route';
 import {
@@ -59,6 +60,9 @@ function Sign({ stop, title }: { stop: string; title: string }) {
  * DevBus mockup in 2D, with the bus parked by the active stop's sign. Static, so nothing
  * to stop under reduced motion. Decorative: the card next to it carries the content.
  */
+/** How far left of its parking spot the bus starts when it drives into a stop (design px). */
+const BUS_RUN_IN = 520;
+
 export const StopBackdrop = memo(function StopBackdrop({
   stop,
   title,
@@ -107,9 +111,18 @@ export const StopBackdrop = memo(function StopBackdrop({
       />
 
       <Sign stop={stop} title={title} />
-      <SvgBus
-        transform={`translate(${STOP_BUS.x} ${STOP_BUS.y}) rotate(${STOP_BUS.angle}) scale(${STOP_BUS.scale})`}
-      />
+      {/* The bus drives in along the road and pulls up at the sign at each new stop
+          (still under reduced motion: RouteStage's MotionConfig turns the movement off). */}
+      <motion.g
+        key={stop}
+        initial={{ x: -BUS_RUN_IN, y: BUS_RUN_IN * Math.tan((-STOP_BUS.angle * Math.PI) / 180) }}
+        animate={{ x: 0, y: 0 }}
+        transition={{ duration: 1.6, ease: [0.4, 0, 0.2, 1] }}
+      >
+        <SvgBus
+          transform={`translate(${STOP_BUS.x} ${STOP_BUS.y}) rotate(${STOP_BUS.angle}) scale(${STOP_BUS.scale})`}
+        />
+      </motion.g>
     </svg>
   );
 });

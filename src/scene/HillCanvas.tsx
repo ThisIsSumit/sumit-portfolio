@@ -37,6 +37,8 @@ const GLOW = glowTexture();
 const MIST = mistTexture();
 
 const SUN_RISE_SECONDS = 2.4;
+/** Below this frame rate (measured over 90 frames, retried at 1x resolution) 3D gives way to SVG. */
+const PROBE_MIN_FPS = 20;
 
 /** Keeps the camera's field of view sensible on narrow screens. */
 function FitFov() {
@@ -171,7 +173,8 @@ function FrameDriver() {
   const invalidate = useThree((s) => s.invalidate);
   const setFrameloop = useThree((s) => s.setFrameloop);
   const gl = useThree((s) => s.gl);
-  const probe = useRef({ frames: 0, total: 0, done: false, shown: false });
+  const setDpr = useThree((s) => s.setDpr);
+  const probe = useRef({ frames: 0, total: 0, done: false, shown: false, retried: false });
 
   useEffect(() => {
     drive.startedAt = performance.now();
@@ -201,7 +204,7 @@ function FrameDriver() {
 
     const onLost = (e: Event) => {
       e.preventDefault();
-      setSceneMode('fallback');
+      setSceneMode('fallback', 'WebGL context lost');
     };
     gl.domElement.addEventListener('webglcontextlost', onLost);
     return () => {
@@ -222,8 +225,19 @@ function FrameDriver() {
     if (p.frames <= 10 || delta > 0.25) return;
     p.total += delta;
     if (p.frames === 100) {
-      p.done = true;
-      if (90 / p.total < 25) setSceneMode('fallback');
+      const fps = 90 / p.total;
+      if (fps >= PROBE_MIN_FPS) {
+        p.done = true;
+      } else if (!p.retried) {
+        // Too slow: try once more at 1x resolution before giving up on 3D.
+        p.retried = true;
+        p.frames = 0;
+        p.total = 0;
+        setDpr(1);
+      } else {
+        p.done = true;
+        setSceneMode('fallback', `${fps.toFixed(0)} FPS measured`);
+      }
     }
   });
 
